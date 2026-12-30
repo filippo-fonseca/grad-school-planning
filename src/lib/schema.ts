@@ -1,0 +1,147 @@
+import { z } from "zod";
+
+/**
+ * The single description of everything a user can store. The website's forms,
+ * the server actions and the MCP tools all validate against these schemas, and
+ * the `describe` texts are what an agent reads. Limits mirror the database.
+ */
+
+const text = (max: number) => z.string().trim().max(max);
+const url = z
+  .union([z.literal(""), z.url({ protocol: /^https?$/, error: "Enter a full link that starts with https://" }).max(2000)])
+  .nullable();
+const date = z.union([z.literal(""), z.iso.date("Enter a date as YYYY-MM-DD")]).nullable();
+const email = z.union([z.literal(""), z.email("Enter a valid email address")]).nullable();
+const tags = (max: number) => z.array(z.string().trim().min(1).max(60)).max(max);
+const filePath = z.string().max(500).nullable();
+
+export const ACCENTS = ["evergreen", "cobalt", "plum", "rust", "ocean", "graphite"] as const;
+export const PUBLICATION_STATUS = ["published", "accepted", "under_review", "preprint", "in_progress"] as const;
+export const ACTIVITY_KIND = ["research", "extracurricular", "work", "teaching", "award", "project", "service"] as const;
+export const LAB_STATUS = [
+  "researching", "contacted", "in_conversation", "applying", "submitted", "interview", "admitted", "declined",
+] as const;
+export const LAB_PRIORITY = ["dream", "target", "likely"] as const;
+export const RECOMMENDER_STATUS = ["considering", "asked", "agreed", "submitted"] as const;
+
+export const profileInput = z.object({
+  name: text(120).describe("Full name"),
+  headline: text(200).describe("One line under the name, such as 'Building soft robots for cardiac surgery'"),
+  school: text(200).describe("Current university, degree and class year"),
+  location: text(120),
+  target_term: text(60).describe("When they plan to start grad school, such as 'Fall 2028'"),
+  bio: text(600).describe("Short introduction, two or three sentences"),
+  about: text(10000).describe("Longer description of research interests and goals. Blank lines separate paragraphs"),
+  interests: tags(40).describe("Research interests, shown as pills"),
+  accent: z.enum(ACCENTS).describe("Color of the page"),
+  website_url: url,
+  linkedin_url: url,
+  scholar_url: url.describe("Google Scholar link"),
+  github_username: z
+    .union([z.literal(""), z.string().trim().regex(/^[A-Za-z0-9-]{1,39}$/, "Enter just the username, such as octocat")])
+    .nullable(),
+  orcid: z
+    .union([z.literal(""), z.string().trim().regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, "Enter an ORCID iD such as 0000-0002-1825-0097")])
+    .nullable(),
+  avatar_path: filePath.describe("Photo, as a path returned by create_upload_url"),
+  resume_path: filePath.describe("Resume PDF, as a path returned by create_upload_url"),
+});
+
+export const publicationInput = z.object({
+  title: text(500).min(1, "Add a title"),
+  authors: text(2000).describe("Comma-separated, in order"),
+  venue: text(300).describe("Journal, conference or preprint server, such as 'Nature' or 'IEEE ICRA'"),
+  year: z.number().int().min(1900).max(2100).nullable(),
+  status: z.enum(PUBLICATION_STATUS),
+  abstract: text(10000),
+  tags: tags(20),
+  doi: z
+    .union([z.literal(""), z.string().trim().max(300).regex(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)?10\.\d{4,9}\/\S+$/i, "Enter a DOI such as 10.1038/nature14539")])
+    .nullable(),
+  url: url.describe("Link to the paper"),
+  code_url: url.describe("Link to code or data"),
+  pdf_path: filePath.describe("PDF, as a path returned by create_upload_url"),
+  pinned: z.boolean().describe("Pinned papers come first"),
+});
+
+export const activityInput = z.object({
+  kind: z.enum(ACTIVITY_KIND),
+  title: text(300).min(1, "Add a title").describe("Role or award, such as 'Co-president'"),
+  organization: text(300),
+  url,
+  description: text(5000),
+  tags: tags(20),
+  start_date: date,
+  end_date: date.describe("Leave empty if ongoing"),
+});
+
+export const updateInput = z.object({
+  body: text(3000).min(1, "Write something first").describe("The post, in the user's own voice"),
+  url,
+  posted_on: z.iso.date("Enter a date as YYYY-MM-DD"),
+});
+
+export const labInput = z.object({
+  lab_name: text(300).min(1, "Add the lab's name"),
+  pi_name: text(200).describe("Principal investigator"),
+  pi_email: email,
+  university: text(200),
+  program: text(300).describe("Degree program to apply to, such as 'PhD in Bioengineering'"),
+  url: url.describe("Lab website. Its domain also provides the logo"),
+  summary: text(2000).describe("One or two sentences on what the lab does"),
+  why_fit: text(5000).describe("Why this lab suits the user"),
+  notes: text(10000),
+  tags: tags(20),
+  status: z.enum(LAB_STATUS),
+  priority: z.enum(LAB_PRIORITY),
+  deadline: date.describe("Application deadline. Check it on the program's own site"),
+  application_url: url,
+});
+
+export const labTaskInput = z.object({
+  lab_id: z.uuid(),
+  title: text(300).min(1, "Name the task"),
+  done: z.boolean(),
+  due_date: date,
+});
+
+export const recommenderInput = z.object({
+  name: text(200).min(1, "Add a name"),
+  role: text(300).describe("Title and institution"),
+  email,
+  relationship: text(1000).describe("How they know the user's work"),
+  status: z.enum(RECOMMENDER_STATUS),
+});
+
+/** Each kind of item: its table, its schema, and the fields needed to create one. */
+export const ITEMS = {
+  publication: { table: "publications", schema: publicationInput, required: ["title"] },
+  activity: { table: "activities", schema: activityInput, required: ["title"] },
+  update: { table: "updates", schema: updateInput, required: ["body"] },
+  lab: { table: "labs", schema: labInput, required: ["lab_name"] },
+  lab_task: { table: "lab_tasks", schema: labTaskInput, required: ["lab_id", "title"] },
+  recommender: { table: "recommenders", schema: recommenderInput, required: ["name"] },
+} as const;
+
+export type ItemKind = keyof typeof ITEMS;
+
+type Row<T extends z.ZodType> = z.infer<T> & { id: string };
+export type Profile = z.infer<typeof profileInput>;
+export type Publication = Row<typeof publicationInput>;
+export type Activity = Row<typeof activityInput>;
+export type Update = Row<typeof updateInput>;
+export type LabTask = Row<typeof labTaskInput>;
+export type Lab = Row<typeof labInput> & { tasks: LabTask[] };
+export type Recommender = Row<typeof recommenderInput>;
+
+export type Folio = {
+  profile: Profile;
+  publications: Publication[];
+  activities: Activity[];
+  updates: Update[];
+  labs: Lab[];
+  recommenders: Recommender[];
+};
+
+/** "in_progress" becomes "In progress". */
+export const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");

@@ -1,0 +1,136 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import {
+  ITEMS, profileInput, type Folio, type ItemKind, type Lab, type LabTask, type Profile,
+} from "@/lib/schema";
+
+/**
+ * All reads and writes go through here, for the website and for MCP agents
+ * alike. The client passed in carries the user's token, so row level security
+ * decides what is visible. There is deliberately no user id parameter.
+ */
+
+/** An error whose message is safe and useful to show to the person. */
+export class UserError extends Error {}
+
+const FILE_COLUMNS = ["avatar_path", "resume_path", "pdf_path"] as const;
+
+type Values = Record<string, unknown>;
+
+/** Empty optional fields are stored as null, and a DOI link as the bare DOI. */
+export function normalize(values: Values, schema: z.ZodObject): Values {
+  return Object.fromEntries(
+    Object.entries(values).map(([key, value]) => {
+      if (key === "doi" && typeof value === "string") {
+        value = value.replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/i, "");
+      }
+      const nullable = schema.shape[key]?.safeParse(null).success;
+      return [key, value === "" && nullable ? null : value];
+    }),
+  );
+}
+
+function parse(schema: z.ZodObject, input: unknown): Values {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const field = issue.path.length ? `${issue.path.join(".")}: ` : "";
+    throw new UserError(`${field}${issue.message}`);
+  }
+  return normalize(result.data, schema);
+}
+
+function check(error: { code?: string; message: string } | null) {
+  if (!error) return;
+  if (error.code === "23514") throw new UserError("One of those values isn't allowed. Check the dates, links and files.");
+  if (error.code === "23503") throw new UserError("That lab no longer exists.");
+  console.error("Database error", error);
+  throw new UserError("Something went wrong while talking to the database. Try again.");
+}
+
+export async function loadFolio(db: SupabaseClient): Promise<Folio> {
+  const [profile, publications, activities, updates, labs, tasks, recommenders] = await Promise.all([
+    db.from("profiles").select("*").maybeSingle(),
+    db.from("publications").select("*")
+      .order("pinned", { ascending: false })
+      .order("year", { ascending: false, nullsFirst: true })
+      .order("created_at", { ascending: false }),
+    db.from("activities").select("*")
+      .order("end_date", { ascending: false, nullsFirst: true })
+      .order("start_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false }),
+    db.from("updates").select("*")
+      .order("posted_on", { ascending: false })
+      .order("created_at", { ascending: false }),
+    db.from("labs").select("*").order("deadline", { nullsFirst: false }).order("created_at"),
+    db.from("lab_tasks").select("*").order("created_at").order("id"),
+    db.from("recommenders").select("*").order("created_at"),
+  ]);
+  for (const result of [profile, publications, activities, updates, labs, tasks, recommenders]) check(result.error);
+  if (!profile.data) throw new UserError("This account no longer exists.");
+
+  const tasksByLab = Map.groupBy((tasks.data ?? []) as LabTask[], (task) => task.lab_id);
+  return {
+    profile: profile.data as Profile,
+    publications: publications.data ?? [],
+    activities: activities.data ?? [],
+    updates: updates.data ?? [],
+    labs: ((labs.data ?? []) as Omit<Lab, "tasks">[]).map((lab) => ({ ...lab, tasks: tasksByLab.get(lab.id) ?? [] })),
+    recommenders: recommenders.data ?? [],
+  };
+}
+
+export async function saveProfile(db: SupabaseClient, input: unknown) {
+  const values = parse(profileInput.partial(), input);
+  const { data: before, error: readError } = await db.from("profiles").select("*").single();
+  check(readError);
+  if (!Object.keys(values).length) return before as Profile;
+  // PostgREST wants a filter on every update. Row level security already limits it to one row.
+  const { data, error } = await db.from("profiles").update(values).eq("user_id", before.user_id).select().single();
+  check(error);
+  await removeReplacedFiles(db, before, data);
+  return data as Profile;
+}
+
+export async function createItem(db: SupabaseClient, kind: ItemKind, input: unknown) {
+  const { table, schema, required } = ITEMS[kind];
+  const mask = Object.fromEntries(required.map((key) => [key, true]));
+  const values = parse((schema as z.ZodObject).partial().required(mask as never), input);
+  const { data, error } = await db.from(table).insert(values).select().single();
+  check(error);
+  return data as Values & { id: string };
+}
+
+export async function updateItem(db: SupabaseClient, kind: ItemKind, id: string, input: unknown) {
+  const { table, schema } = ITEMS[kind];
+  const values = parse((schema as z.ZodObject).partial(), input);
+  const before = await readItem(db, kind, id);
+  if (!Object.keys(values).length) return before as Values & { id: string };
+  const { data, error } = await db.from(table).update(values).eq("id", id).select().single();
+  check(error);
+  await removeReplacedFiles(db, before, data);
+  return data as Values & { id: string };
+}
+
+export async function deleteItem(db: SupabaseClient, kind: ItemKind, id: string) {
+  const before = await readItem(db, kind, id);
+  const { error } = await db.from(ITEMS[kind].table).delete().eq("id", id);
+  check(error);
+  await removeReplacedFiles(db, before, {});
+  return before;
+}
+
+async function readItem(db: SupabaseClient, kind: ItemKind, id: string): Promise<Values> {
+  if (!z.uuid().safeParse(id).success) throw new UserError("That id isn't valid.");
+  const { data, error } = await db.from(ITEMS[kind].table).select("*").eq("id", id).maybeSingle();
+  check(error);
+  if (!data) throw new UserError(`There is no ${kind.replace("_", " ")} with that id.`);
+  return data;
+}
+
+async function removeReplacedFiles(db: SupabaseClient, before: Values, after: Values) {
+  const stale = FILE_COLUMNS.map((column) => (before[column] !== after[column] ? before[column] : null)).filter(
+    (path): path is string => typeof path === "string",
+  );
+  if (stale.length) await db.storage.from("files").remove(stale);
+}
