@@ -42,6 +42,7 @@ function parse(schema: z.ZodObject, input: unknown): Values {
 
 function check(error: { code?: string; message: string } | null) {
   if (!error) return;
+  if (error.code === "23514" && error.message.includes('"activities_check"')) throw new UserError("The end date is before the start date.");
   if (error.code === "23514") throw new UserError("One of those values isn't allowed. Check the dates, links and files.");
   if (error.code === "23503") throw new UserError("That lab no longer exists.");
   console.error("Database error", error);

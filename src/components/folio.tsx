@@ -37,6 +37,7 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
           <aside className="grid content-start gap-4 max-lg:row-start-1 lg:sticky lg:top-20 lg:self-start">
             <Links profile={profile} />
             {github}
+            <Contents folio={folio} showPlanning={showPlanning} />
           </aside>
         </div>
         {showPlanning && <Planning labs={folio.labs} recommenders={folio.recommenders} />}
@@ -123,6 +124,36 @@ function Links({ profile }: { profile: Profile }) {
         </a>
       ))}
       {!links.length && <button type="button" onClick={() => open?.("profile", profile)} className="w-full rounded-lg px-3 py-2.5 text-left text-[0.9375rem] text-muted hover:bg-sunken">Add LinkedIn, GitHub and your resume</button>}
+    </nav>
+  );
+}
+
+/** Jump links with a count of what each section holds. */
+function Contents({ folio, showPlanning }: { folio: Folio; showPlanning: boolean }) {
+  const editable = Boolean(useEditor());
+  const count = (id: string, name: string, total: number) => ({ id, name, total, show: total > 0 || editable });
+  const groups = [
+    [
+      count("papers", "Papers", folio.publications.length),
+      count("activities", "Experience and activities", folio.activities.length),
+      count("updates", "Updates", folio.updates.length),
+    ],
+    showPlanning ? [
+      count("labs", "Target labs", folio.labs.length),
+      count("letters", "Recommendation letters", folio.recommenders.length),
+    ] : [],
+  ].map((group) => group.filter((entry) => entry.show)).filter((group) => group.length);
+
+  if (!groups.length) return null;
+  return (
+    <nav aria-label="On this page" className="card divide-y divide-line px-2 max-lg:hidden">
+      {groups.map((group) => (
+        <ul key={group[0].id} className="py-2">
+          {group.map(({ id, name, total }) => (
+            <li key={id}><a href={`#${id}`} className="flex justify-between gap-3 rounded-lg px-3 py-1.5 text-[0.9375rem] hover:bg-sunken">{name}<span className="text-muted tabular-nums">{total}</span></a></li>
+          ))}
+        </ul>
+      ))}
     </nav>
   );
 }
