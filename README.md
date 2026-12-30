@@ -9,6 +9,7 @@ One private page for undergrads applying to grad school. Your research, papers, 
 ## What's on the page
 
 - **Profile:** bio, interests, a longer research description, photo, embedded resume, LinkedIn, GitHub, Google Scholar, ORCID.
+- **Education:** your schools, each with its logo. Type a name and the logo is found for you.
 - **Papers:** publisher icons, status, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
 - **Experience and activities**, and a dated feed of **updates**.
 - **Planning:** a deadline timeline, a card per lab (PI, program, what they do, why it fits, status, checklist), recommendation letters, and a calendar file with reminders.
@@ -29,7 +30,7 @@ claude mcp add --transport http gradfolio https://your-site.example/api/mcp
 | `get_folio` | Reads the whole page |
 | `list_deadlines` | Upcoming and missed deadlines, with unfinished tasks |
 | `update_profile` | Edits the profile |
-| `add_*`, `update_*` | Papers, activities, updates, labs, lab tasks and recommenders |
+| `add_*`, `update_*` | Education, papers, activities, updates, labs, lab tasks and recommenders |
 | `add_paper_by_doi` | Imports a paper from its DOI |
 | `create_upload_url` | Uploads a PDF or photo |
 | `delete_item` | Deletes one item |
@@ -76,4 +77,4 @@ To add a field, change the migration, `src/lib/schema.ts` and `src/lib/forms.ts`
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). University names and websites come from [university-domains-list](https://github.com/Hipo/university-domains-list), also MIT. Refresh them with `node scripts/build-schools.mjs`.
