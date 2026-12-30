@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gradfolio
 
-## Getting Started
+One private page for undergrads applying to grad school. Your research, papers, activities and resume sit on top, laid out like a public profile. Your target labs, deadlines and recommendation letters sit underneath.
 
-First, run the development server:
+![Profile page with a contour banner, bio, research interests and papers](docs/profile.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Planning section with a deadline timeline and lab cards](docs/planning.png)
+
+## What's on the page
+
+- **Profile:** bio, interests, a longer research description, photo, embedded resume, LinkedIn, GitHub, Google Scholar, ORCID.
+- **Papers:** publisher icons, status, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
+- **Experience and activities**, and a dated feed of **updates**.
+- **Planning:** a deadline timeline, a card per lab (PI, program, what they do, why it fits, status, checklist), recommendation letters, and a calendar file with reminders.
+- **Preview:** see the page the way a visitor would, with the planning half hidden.
+
+Pages are private. There is no public link to anyone's profile.
+
+## Let your AI agent edit it
+
+Every account has an MCP server at `/api/mcp`. Add that address to Claude, Claude Code or any MCP client that supports OAuth, log in, and approve it. The agent can then read and edit your page. It can't delete your account, and you can disconnect it in Settings.
+
+```sh
+claude mcp add --transport http gradfolio https://your-site.example/api/mcp
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Tool | What it does |
+| --- | --- |
+| `get_folio` | Reads the whole page |
+| `list_deadlines` | Upcoming and missed deadlines, with unfinished tasks |
+| `update_profile` | Edits the profile |
+| `add_*`, `update_*` | Papers, activities, updates, labs, lab tasks and recommenders |
+| `add_paper_by_doi` | Imports a paper from its DOI |
+| `create_upload_url` | Uploads a PDF or photo |
+| `delete_item` | Deletes one item |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You need Node.js 22 and Docker.
 
-## Learn More
+```sh
+npm install
+npm run db:start              # local Supabase; prints the keys
+cp .env.example .env.local    # paste the publishable key
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Emails sent by the local stack appear at http://127.0.0.1:54324.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it checks |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run test:privacy` | That users can't reach each other's data. Needs the local stack and the publishable key in your environment |
+| `npm run lint`, `npm run typecheck` | Style and types |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Host your own
 
-## Deploy on Vercel
+1. Create a [Supabase](https://supabase.com) project, then run `npx supabase link` and `npx supabase db push`.
+2. In the Supabase dashboard, under Authentication:
+   - **URL Configuration:** set the site URL, and add `https://your-site.example/**` to the redirect URLs.
+   - **OAuth Server:** turn it on, set the authorization path to `/oauth/consent`, and allow dynamic client registration. Agents need this.
+   - **Emails:** set up your own SMTP server. Supabase's built-in one is only meant for testing.
+3. Deploy to [Vercel](https://vercel.com/new) or any Node.js host with the variables from `.env.example`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## How it fits together
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+Website ──> server actions ─┐
+                            ├─> src/lib/store.ts ──> Supabase (row level security)
+AI agent ─> /api/mcp ───────┘        checked by src/lib/schema.ts
+```
+
+The website and agents share one path to the data, and both use the signed-in user's own token. The app holds no admin key, so the database itself decides who sees what.
+
+To add a field, change the migration, `src/lib/schema.ts` and `src/lib/forms.ts`. The form and the MCP tools pick it up from there.
+
+## License
+
+[MIT](LICENSE)
