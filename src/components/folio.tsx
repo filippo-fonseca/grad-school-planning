@@ -1,0 +1,128 @@
+"use client";
+
+import { ArrowUpRight, Download, Globe, GraduationCap, MapPin, Pencil, School } from "lucide-react";
+import type { ReactNode } from "react";
+import { Activities, Papers, PdfFrame, Updates } from "@/components/accolades";
+import { Contours, GithubMark, LinkedinMark } from "@/components/brand";
+import { EditorProvider, useEditor } from "@/components/editor";
+import { Planning } from "@/components/planning";
+import { Paragraphs, Section } from "@/components/section";
+import { initials } from "@/components/site-icon";
+import type { Folio, Profile } from "@/lib/schema";
+
+/**
+ * The whole page. `editable` turns on the pencils and add buttons;
+ * `showPlanning` adds the private half below the profile.
+ */
+export function FolioPage({ folio, seed, editable, showPlanning, github }: {
+  folio: Folio; seed: string; editable: boolean; showPlanning: boolean; github?: ReactNode;
+}) {
+  const { profile } = folio;
+  return (
+    <EditorProvider enabled={editable}>
+      <div data-accent={profile.accent} className="mx-auto max-w-6xl px-4 pt-4 pb-24 sm:px-6">
+        <Header profile={profile} seed={seed} />
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+          <div className="grid content-start gap-10">
+            <About profile={profile} />
+            <Papers papers={folio.publications} owner={profile.name} />
+            <Activities activities={folio.activities} />
+            <Updates updates={folio.updates} />
+            {profile.resume_path && (
+              <Section id="resume" title="Resume" action={<a className="btn" href={`/api/files/${profile.resume_path}?download`}><Download className="size-4" />Download</a>}>
+                <PdfFrame path={profile.resume_path} title="Resume" />
+              </Section>
+            )}
+          </div>
+          <aside className="grid content-start gap-4 max-lg:row-start-1 lg:sticky lg:top-20 lg:self-start">
+            <Links profile={profile} />
+            {github}
+          </aside>
+        </div>
+        {showPlanning && <Planning labs={folio.labs} recommenders={folio.recommenders} />}
+      </div>
+    </EditorProvider>
+  );
+}
+
+function Header({ profile, seed }: { profile: Profile; seed: string }) {
+  const open = useEditor();
+  const facts = [
+    { icon: School, text: profile.school },
+    { icon: MapPin, text: profile.location },
+    { icon: GraduationCap, text: profile.target_term && `Starting grad school ${profile.target_term}` },
+  ].filter((fact) => fact.text);
+
+  return (
+    <header className="card overflow-hidden">
+      <div className="h-32 overflow-hidden bg-accent text-on-accent sm:h-44"><Contours seed={seed} className="size-full" /></div>
+      <div className="px-5 pb-6 sm:px-8">
+        <div className="flex items-start justify-between gap-4">
+          <div className="-mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
+            {profile.avatar_path
+              // eslint-disable-next-line @next/next/no-img-element -- private file behind a redirect
+              ? <img src={`/api/files/${profile.avatar_path}`} alt={profile.name} className="size-full object-cover" />
+              : <span aria-hidden className="grid size-full place-items-center bg-accent/12">{initials(profile.name || "You").slice(0, 2)}</span>}
+          </div>
+          {open && <button type="button" className="btn mt-4" onClick={() => open("profile", profile)}><Pencil className="size-4" />Edit profile</button>}
+        </div>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.name || "Your name"}</h1>
+        {(profile.headline || open) && <p className={`mt-1 text-lg text-pretty ${profile.headline ? "" : "text-muted"}`}>{profile.headline || "Add a headline: what are you working on?"}</p>}
+        {facts.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
+            {facts.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-1.5"><Icon className="size-4 shrink-0" aria-hidden />{text}</li>)}
+          </ul>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function About({ profile }: { profile: Profile }) {
+  const open = useEditor();
+  const isEmpty = !profile.bio && !profile.about && !profile.interests.length;
+  if (isEmpty && !open) return null;
+  return (
+    <Section id="about" title="About">
+      {isEmpty ? (
+        <button type="button" onClick={() => open?.("profile", profile)} className="w-full rounded-2xl border border-dashed border-line px-5 py-8 text-center text-muted hover:border-accent">
+          Introduce yourself: a short bio, your research interests, and the longer story behind them.
+        </button>
+      ) : (
+        <div className="card p-5 sm:p-6">
+          {profile.bio && <Paragraphs text={profile.bio} className="max-w-prose text-lg" />}
+          {profile.interests.length > 0 && (
+            <ul aria-label="Research interests" className="mt-4 flex flex-wrap gap-2 first:mt-0">
+              {profile.interests.map((interest) => <li key={interest} className="pill pill-accent px-3 py-1 text-sm">{interest}</li>)}
+            </ul>
+          )}
+          {profile.about && <Paragraphs text={profile.about} className="mt-5 max-w-prose leading-relaxed first:mt-0" />}
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function Links({ profile }: { profile: Profile }) {
+  const open = useEditor();
+  const mark = (text: string) => <span aria-hidden className="grid size-4 place-items-center text-[0.6875rem] font-bold">{text}</span>;
+  const links = [
+    { name: "LinkedIn", url: profile.linkedin_url, icon: <LinkedinMark /> },
+    { name: "GitHub", url: profile.github_username && `https://github.com/${profile.github_username}`, icon: <GithubMark /> },
+    { name: "Google Scholar", url: profile.scholar_url, icon: <GraduationCap className="size-4" /> },
+    { name: "ORCID", url: profile.orcid && `https://orcid.org/${profile.orcid}`, icon: mark("iD") },
+    { name: "Website", url: profile.website_url, icon: <Globe className="size-4" /> },
+  ].filter((link) => link.url);
+
+  if (!links.length && !open) return null;
+  return (
+    <nav aria-label="Links" className="card p-2">
+      {links.map(({ name, url, icon }) => (
+        <a key={name} href={url!} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium hover:bg-sunken">
+          {icon}{name}<ArrowUpRight className="ml-auto size-4 text-muted" aria-hidden />
+        </a>
+      ))}
+      {!links.length && <button type="button" onClick={() => open?.("profile", profile)} className="w-full rounded-lg px-3 py-2.5 text-left text-[0.9375rem] text-muted hover:bg-sunken">Add LinkedIn, GitHub and your resume</button>}
+    </nav>
+  );
+}
