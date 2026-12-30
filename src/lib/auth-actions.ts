@@ -78,6 +78,17 @@ export async function changePassword(_: AuthState, form: FormData): Promise<Auth
   return { notice: "Password changed." };
 }
 
+export async function changeEmail(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = credentials.shape.email.safeParse(form.get("email"));
+  if (!email.success) return { error: email.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ email: email.data }, { emailRedirectTo: await callbackUrl("/settings") });
+  if (error?.code === "email_exists") return { error: "Another account already uses that email." };
+  if (error?.status === 429) return { error: "Too many emails sent. Wait a few minutes and try again." };
+  if (error) return { error: "Couldn't change the email. Try again." };
+  return { notice: `Open the link sent to ${email.data}. If your current email gets one too, open both.` };
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });

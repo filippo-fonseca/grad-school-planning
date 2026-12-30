@@ -3,7 +3,7 @@
 import { Check, Copy } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { deleteAccountAction } from "@/lib/actions";
-import { changePassword } from "@/lib/auth-actions";
+import { changeEmail, changePassword } from "@/lib/auth-actions";
 
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
@@ -14,6 +14,20 @@ export function CopyField({ label, value }: { label: string; value: string }) {
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />}{copied ? "Copied" : "Copy"}
       </button>
     </div>
+  );
+}
+
+export function EmailForm() {
+  const [state, submit, pending] = useActionState(changeEmail, {});
+  return (
+    <form action={submit} className="grid gap-2">
+      <div className="flex gap-2">
+        <input name="email" type="email" aria-label="New login email" placeholder="New login email" autoComplete="email" required className="field" />
+        <button className="btn" disabled={pending}>Change email</button>
+      </div>
+      {state.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
+      {state.notice && <p role="status" className="text-sm text-accent">{state.notice}</p>}
+    </form>
   );
 }
 

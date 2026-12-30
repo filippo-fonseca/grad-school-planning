@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { CopyField, DeleteAccount, PasswordForm } from "@/components/settings-forms";
+import { CopyField, DeleteAccount, EmailForm, PasswordForm } from "@/components/settings-forms";
 import { TopBar } from "@/components/top-bar";
 import { revokeAgentAction } from "@/lib/actions";
 import { signOut } from "@/lib/auth-actions";
@@ -55,6 +55,8 @@ export default async function Settings() {
 
         <Block id="password" title="Account">
           <div className="flex items-center justify-between gap-4"><p className="min-w-0 truncate">{user.email}</p><form action={signOut}><button className="btn">Log out</button></form></div>
+          <p className="text-pretty text-muted">Log in with an email you&apos;ll keep after graduation. You can list your school email on your page with Edit profile.</p>
+          <EmailForm />
           <PasswordForm />
         </Block>
 

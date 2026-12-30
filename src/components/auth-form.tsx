@@ -45,6 +45,7 @@ export function AuthForm({ mode, next, error }: { mode: keyof typeof COPY; next:
         <label className="grid gap-1.5 text-sm font-medium">
           Email
           <input name="email" type="email" className="field" autoComplete="email" required />
+          {mode === "signup" && <span className="font-normal text-muted">Use one you&apos;ll keep after you graduate</span>}
         </label>
         {mode !== "forgot" && (
           <label className="grid gap-1.5 text-sm font-medium">
