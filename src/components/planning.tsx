@@ -81,7 +81,7 @@ function ClusterLabel({ labs, today }: { labs: DatedLab[]; today: string }) {
   return (
     <div className="w-32 text-sm leading-snug">
       <div className="mb-1.5 flex -space-x-2">
-        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} domain={domainOf(lab.url)} fallback={initials(lab.university || lab.lab_name).slice(0, 2)} className="size-8 rounded-lg ring-2 ring-surface" />)}
+        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} domain={domainOf(lab.url)} school={lab.university} fallback={initials(lab.university || lab.lab_name).slice(0, 2)} className="size-8 rounded-lg ring-2 ring-surface" />)}
       </div>
       <p className="truncate font-medium" title={labs.map((lab) => lab.lab_name).join(", ")}>{labs.length === 1 ? labs[0].lab_name : `${labs.length} labs`}</p>
       <p className="text-muted">{formatDate(labs[0].deadline, short)}{lastDeadline !== labs[0].deadline && ` to ${formatDate(lastDeadline, short)}`}</p>
@@ -178,7 +178,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
   return (
     <li className="card flex flex-col p-5">
       <div className="flex gap-4">
-        <SiteIcon domain={domainOf(lab.url)} fallback={initials(lab.university || lab.lab_name)} className="size-12" />
+        <SiteIcon domain={domainOf(lab.url)} school={lab.university} fallback={initials(lab.university || lab.lab_name)} className="size-12" />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-snug font-semibold wrap-anywhere">
             {lab.url ? <a href={lab.url} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline hover:underline-offset-4">{lab.lab_name}</a> : lab.lab_name}
@@ -189,7 +189,12 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
               {lab.pi_email && <a href={`mailto:${lab.pi_email}`} aria-label={`Email ${lab.pi_name}`} title={lab.pi_email} className="p-1 text-muted hover:text-accent"><Mail className="size-4" /></a>}
             </p>
           )}
-          <p className="text-sm text-muted">{[lab.program, lab.university].filter(Boolean).join(", ")}</p>
+          {(lab.program || lab.university) && (
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+              {lab.url && lab.university && <SiteIcon school={lab.university} fallback={initials(lab.university).slice(0, 1)} className="size-5 rounded text-[0.625rem]" />}
+              {[lab.program, lab.university].filter(Boolean).join(", ")}
+            </p>
+          )}
         </div>
         <EditButton kind="lab" item={lab} name={lab.lab_name} />
       </div>
