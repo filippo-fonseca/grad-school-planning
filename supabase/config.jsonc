@@ -1,0 +1,43 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "gradfolio",
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000
+  },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": true, "port": 54323 },
+  // Catches every email the local stack sends: http://127.0.0.1:54324
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "storage": { "enabled": true, "file_size_limit": "20MiB" },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/**", "http://127.0.0.1:3000/**"],
+    "jwt_expiry": 3600,
+    "enable_signup": true,
+    "minimum_password_length": 8,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": false,
+      "double_confirm_changes": true
+    },
+    // Lets AI agents sign in as the user over OAuth, with the user's approval.
+    // The approval screen lives at src/app/oauth/consent.
+    "oauth_server": {
+      "enabled": true,
+      "authorization_url_path": "/oauth/consent",
+      "allow_dynamic_registration": true
+    }
+  }
+}
