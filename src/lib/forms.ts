@@ -1,0 +1,116 @@
+import {
+  ACTIVITY_KIND, LAB_PRIORITY, LAB_STATUS, PUBLICATION_STATUS, RECOMMENDER_STATUS, ACCENTS,
+} from "@/lib/schema";
+
+/** What each edit form shows, in order. Validation lives in schema.ts. */
+
+export type Field = {
+  name: string;
+  label: string;
+  type?: "text" | "textarea" | "tags" | "select" | "date" | "url" | "email" | "number" | "checkbox" | "pdf" | "image";
+  options?: readonly string[];
+  placeholder?: string;
+  hint?: string;
+  half?: boolean;
+  required?: boolean;
+  rows?: number;
+};
+
+export type FormKind = "profile" | "publication" | "activity" | "update" | "lab" | "recommender";
+
+export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: Record<string, unknown> }> = {
+  profile: {
+    noun: "profile",
+    defaults: {},
+    fields: [
+      { name: "avatar_path", label: "Photo", type: "image" },
+      { name: "name", label: "Name", half: true },
+      { name: "location", label: "Location", half: true },
+      { name: "headline", label: "Headline", placeholder: "Building soft robots for cardiac surgery" },
+      { name: "school", label: "School and year", half: true, placeholder: "Yale, B.S. Mechanical Engineering, 2028" },
+      { name: "target_term", label: "Starting grad school", half: true, placeholder: "Fall 2028" },
+      { name: "bio", label: "Bio", type: "textarea", rows: 3, hint: "Two or three sentences" },
+      { name: "interests", label: "Research interests", type: "tags" },
+      { name: "about", label: "About your research", type: "textarea", rows: 7, hint: "The long version. Leave a blank line between paragraphs." },
+      { name: "resume_path", label: "Resume", type: "pdf" },
+      { name: "linkedin_url", label: "LinkedIn", type: "url", half: true, placeholder: "https://linkedin.com/in/you" },
+      { name: "github_username", label: "GitHub username", half: true, placeholder: "octocat" },
+      { name: "scholar_url", label: "Google Scholar", type: "url", half: true },
+      { name: "website_url", label: "Website", type: "url", half: true },
+      { name: "orcid", label: "ORCID iD", half: true, placeholder: "0000-0002-1825-0097" },
+      { name: "accent", label: "Page color", type: "select", options: ACCENTS, half: true },
+    ],
+  },
+  publication: {
+    noun: "paper",
+    defaults: { status: "published" },
+    fields: [
+      { name: "title", label: "Title", required: true },
+      { name: "authors", label: "Authors", placeholder: "Ada Lovelace, Charles Babbage", hint: "Separate names with commas. Yours is highlighted on the page." },
+      { name: "venue", label: "Journal or conference", placeholder: "Nature", half: true },
+      { name: "year", label: "Year", type: "number", half: true },
+      { name: "status", label: "Status", type: "select", options: PUBLICATION_STATUS, half: true },
+      { name: "doi", label: "DOI", half: true, placeholder: "10.1038/nature14539" },
+      { name: "url", label: "Link to the paper", type: "url", half: true },
+      { name: "code_url", label: "Link to code or data", type: "url", half: true },
+      { name: "pdf_path", label: "PDF", type: "pdf" },
+      { name: "tags", label: "Topics", type: "tags" },
+      { name: "abstract", label: "Abstract", type: "textarea", rows: 5 },
+      { name: "pinned", label: "Pin to the top", type: "checkbox" },
+    ],
+  },
+  activity: {
+    noun: "activity",
+    defaults: { kind: "extracurricular" },
+    fields: [
+      { name: "title", label: "Role or award", required: true, placeholder: "Co-president" },
+      { name: "organization", label: "Organization", half: true },
+      { name: "kind", label: "Type", type: "select", options: ACTIVITY_KIND, half: true },
+      { name: "start_date", label: "Started", type: "date", half: true },
+      { name: "end_date", label: "Ended", type: "date", half: true, hint: "Leave empty if ongoing" },
+      { name: "description", label: "What you did", type: "textarea", rows: 4 },
+      { name: "url", label: "Link", type: "url" },
+      { name: "tags", label: "Skills and topics", type: "tags" },
+    ],
+  },
+  update: {
+    noun: "update",
+    defaults: {},
+    fields: [
+      { name: "body", label: "What happened?", type: "textarea", rows: 4, required: true, placeholder: "Presented our first results at the spring symposium." },
+      { name: "url", label: "Link", type: "url", half: true },
+      { name: "posted_on", label: "Date", type: "date", half: true, required: true },
+    ],
+  },
+  lab: {
+    noun: "lab",
+    defaults: { status: "researching", priority: "target" },
+    fields: [
+      { name: "lab_name", label: "Lab", required: true, half: true },
+      { name: "url", label: "Lab website", type: "url", half: true, hint: "Its logo comes from here" },
+      { name: "pi_name", label: "Principal investigator", half: true },
+      { name: "pi_email", label: "PI email", type: "email", half: true },
+      { name: "university", label: "University", half: true },
+      { name: "program", label: "Program", half: true, placeholder: "PhD in Bioengineering" },
+      { name: "summary", label: "What they do", type: "textarea", rows: 2, hint: "A sentence or two" },
+      { name: "why_fit", label: "Why it fits you", type: "textarea", rows: 3 },
+      { name: "deadline", label: "Application deadline", type: "date", half: true },
+      { name: "application_url", label: "Application link", type: "url", half: true },
+      { name: "status", label: "Status", type: "select", options: LAB_STATUS, half: true },
+      { name: "priority", label: "Priority", type: "select", options: LAB_PRIORITY, half: true },
+      { name: "tags", label: "Topics", type: "tags" },
+      { name: "notes", label: "Notes", type: "textarea", rows: 4 },
+    ],
+  },
+  recommender: {
+    noun: "recommender",
+    defaults: { status: "considering" },
+    fields: [
+      { name: "name", label: "Name", required: true, half: true },
+      { name: "email", label: "Email", type: "email", half: true },
+      { name: "role", label: "Title and institution" },
+      { name: "relationship", label: "How they know your work", type: "textarea", rows: 2 },
+      { name: "status", label: "Status", type: "select", options: RECOMMENDER_STATUS },
+    ],
+  },
+};
