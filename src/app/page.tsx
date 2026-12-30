@@ -1,69 +1,64 @@
-import Image from "next/image";
+import { Bot, CalendarClock, LayoutTemplate, Lock } from "lucide-react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { FolioPage } from "@/components/folio";
+import { TopBar } from "@/components/top-bar";
+import { GithubMark } from "@/components/brand";
+import { sampleFolio } from "@/lib/sample";
+import { getUser } from "@/lib/supabase/server";
 
-export default function Home() {
+const POINTS = [
+  { icon: LayoutTemplate, title: "Already laid out", text: "Bio, interests, papers, activities, resume. Every section has its place, so you only fill in what's yours." },
+  { icon: CalendarClock, title: "Labs and deadlines together", text: "Who runs each lab, what they do, why it fits, what's left to send and how many days remain." },
+  { icon: Bot, title: "Your AI agent can edit it", text: "Connect Claude or any MCP client. Ask it to add a paper or a lab, and it lands on your page." },
+  { icon: Lock, title: "Private to you", text: "It reads like a public profile, but only you can open it. Export or delete everything at any time." },
+];
+
+export default async function Home() {
+  await connection();
+  const user = await getUser();
+  const start = user ? { href: "/profile", text: "Open your page" } : { href: "/signup", text: "Start your page" };
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <TopBar>
+        {!user && <Link className="btn border-transparent bg-transparent" href="/login">Log in</Link>}
+        <Link className="btn btn-primary" href={start.href}>{start.text}</Link>
+      </TopBar>
+      <main>
+        <section className="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 sm:pt-20">
+          <h1 className="max-w-3xl text-5xl leading-[1.05] font-semibold tracking-tight sm:text-6xl">Everything you bring to grad school, on one page</h1>
+          <p className="mt-5 max-w-xl text-lg text-pretty text-muted">Gradfolio is a researcher profile you keep for yourself: your work on top, your target labs and deadlines underneath.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link className="btn btn-primary min-h-11 px-5 text-base" href={start.href}>{start.text}</Link>
+            <Link className="btn min-h-11 px-5 text-base" href="/demo">See a finished one</Link>
+          </div>
+        </section>
+
+        <section aria-label="Example page" className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="relative h-[34rem] overflow-hidden rounded-t-3xl border border-b-0 border-line bg-bg" inert>
+            <FolioPage folio={sampleFolio(new Date())} seed="maya" editable={false} showPlanning={false} />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-bg to-transparent" />
+          </div>
+        </section>
+
+        <section aria-label="What it does" className="border-t border-line bg-surface">
+          <ul className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+            {POINTS.map(({ icon: Icon, title, text }) => (
+              <li key={title}>
+                <Icon className="size-6 text-accent" aria-hidden />
+                <h2 className="mt-3 text-lg font-semibold">{title}</h2>
+                <p className="mt-1 text-pretty text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
-    </div>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6">
+          <p>Free and open source under the MIT license.</p>
+          <a className="flex items-center gap-2 hover:text-ink" href="https://github.com/filippo-fonseca/grad-school-planning"><GithubMark />Source code</a>
+        </div>
+      </footer>
+    </>
   );
 }
