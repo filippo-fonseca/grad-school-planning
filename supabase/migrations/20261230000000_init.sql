@@ -18,7 +18,6 @@ create table public.profiles (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
   name text not null default '' check (length(name) <= 120),
   headline text not null default '' check (length(headline) <= 200),
-  school text not null default '' check (length(school) <= 200),
   location text not null default '' check (length(location) <= 120),
   target_term text not null default '' check (length(target_term) <= 60),
   bio text not null default '' check (length(bio) <= 600),
@@ -38,6 +37,20 @@ create table public.profiles (
 );
 
 -- Accolades -------------------------------------------------------------------
+
+create table public.education (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  school text not null check (length(school) between 1 and 200),
+  degree text not null default '' check (length(degree) <= 300),
+  start_date date,
+  end_date date,
+  details text not null default '' check (length(details) <= 3000),
+  url text check (public.is_http_url(url)),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint education_dates_check check (end_date is null or start_date is null or end_date >= start_date)
+);
 
 create table public.publications (
   id uuid primary key default gen_random_uuid(),
@@ -73,7 +86,7 @@ create table public.activities (
   end_date date,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (end_date is null or start_date is null or end_date >= start_date)
+  constraint activities_dates_check check (end_date is null or start_date is null or end_date >= start_date)
 );
 
 create table public.updates (
@@ -143,7 +156,7 @@ create table public.recommenders (
 do $$
 declare t text;
 begin
-  foreach t in array array['profiles', 'publications', 'activities', 'updates',
+  foreach t in array array['profiles', 'education', 'publications', 'activities', 'updates',
                            'labs', 'lab_tasks', 'recommenders'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format(

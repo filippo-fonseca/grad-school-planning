@@ -2,7 +2,7 @@
 
 import { Pencil, Plus, X } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
-import { FileInput, TagsInput } from "@/components/form-inputs";
+import { FileInput, SchoolInput, TagsInput } from "@/components/form-inputs";
 import { deleteItemAction, lookupDoiAction, saveItemAction, saveProfileAction } from "@/lib/actions";
 import { FORMS, type Field, type FormKind } from "@/lib/forms";
 import { label } from "@/lib/schema";
@@ -167,6 +167,8 @@ function FieldRow({ field, value, onChange, onBusy }: { field: Field; value: unk
         <TagsInput id={id} value={value as string[]} onChange={onChange} />
       ) : type === "pdf" || type === "image" ? (
         <FileInput id={id} kind={type} value={value as string | null} onChange={onChange} onBusy={onBusy} />
+      ) : type === "school" ? (
+        <SchoolInput {...shared} value={value as string} onChange={onChange} />
       ) : type === "number" ? (
         <input {...shared} type="number" min={1900} max={2100} value={(value as number | null) ?? ""} onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)} />
       ) : (

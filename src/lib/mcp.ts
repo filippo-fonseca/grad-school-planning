@@ -13,6 +13,7 @@ Write in the user's own voice and never invent accomplishments, papers, people o
 Ask before deleting anything. To attach a PDF or photo, call create_upload_url, upload the file, then save the returned path.`;
 
 const NOUNS: Record<ItemKind, { title: string; about: string }> = {
+  education: { title: "school", about: "a school the user attends or attended, with degree and dates" },
   publication: { title: "paper", about: "a paper, preprint or manuscript in progress" },
   activity: { title: "activity", about: "research experience, a job, a club, teaching, an award or a project" },
   update: { title: "update", about: "a dated post in the profile's feed" },
@@ -46,13 +47,14 @@ async function answer(ctx: ServerContext, work: (db: ReturnType<typeof createTok
 export function registerTools(server: McpServer) {
   server.registerTool("get_folio", {
     title: "Read the whole page",
-    description: "Everything the user has saved: profile, papers, activities, updates, target labs with their checklists, and recommenders.",
+    description: "Everything the user has saved: profile, education, papers, activities, updates, target labs with their checklists, and recommenders.",
     inputSchema: z.object({}),
     annotations: { readOnlyHint: true },
   }, (_input, ctx) => answer(ctx, async (db) => {
     const folio = await loadFolio(db);
     return {
       profile: strip(folio.profile),
+      education: folio.education.map(strip),
       publications: folio.publications.map(strip),
       activities: folio.activities.map(strip),
       updates: folio.updates.map(strip),

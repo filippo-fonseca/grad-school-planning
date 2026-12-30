@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowUpRight, Download, Globe, GraduationCap, MapPin, Pencil, School } from "lucide-react";
+import { ArrowUpRight, Download, Globe, GraduationCap, MapPin, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
-import { Activities, Papers, PdfFrame, Updates } from "@/components/accolades";
+import { Activities, Papers, PdfFrame, Schools, Updates } from "@/components/accolades";
 import { Contours, GithubMark, LinkedinMark } from "@/components/brand";
 import { EditorProvider, useEditor } from "@/components/editor";
 import { Planning } from "@/components/planning";
 import { Paragraphs, Section } from "@/components/section";
-import { initials } from "@/components/site-icon";
-import type { Folio, Profile } from "@/lib/schema";
+import { SiteIcon, initials } from "@/components/site-icon";
+import type { Education, Folio, Profile } from "@/lib/schema";
+import { domainOf } from "@/lib/venues";
 
 /**
  * The whole page. `editable` turns on the pencils and add buttons;
@@ -21,10 +22,11 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
   return (
     <EditorProvider enabled={editable}>
       <div data-accent={profile.accent} className="mx-auto max-w-6xl px-4 pt-4 pb-24 sm:px-6">
-        <Header profile={profile} seed={seed} />
+        <Header profile={profile} school={folio.education[0]} seed={seed} />
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
           <div className="grid content-start gap-10">
             <About profile={profile} />
+            <Schools education={folio.education} />
             <Papers papers={folio.publications} owner={profile.name} />
             <Activities activities={folio.activities} />
             <Updates updates={folio.updates} />
@@ -46,10 +48,9 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
   );
 }
 
-function Header({ profile, seed }: { profile: Profile; seed: string }) {
+function Header({ profile, school, seed }: { profile: Profile; school?: Education; seed: string }) {
   const open = useEditor();
   const facts = [
-    { icon: School, text: profile.school },
     { icon: MapPin, text: profile.location },
     { icon: GraduationCap, text: profile.target_term && `Starting grad school ${profile.target_term}` },
   ].filter((fact) => fact.text);
@@ -69,8 +70,14 @@ function Header({ profile, seed }: { profile: Profile; seed: string }) {
         </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.name || "Your name"}</h1>
         {(profile.headline || open) && <p className={`mt-1 text-lg text-pretty ${profile.headline ? "" : "text-muted"}`}>{profile.headline || "Add a headline: what are you working on?"}</p>}
-        {facts.length > 0 && (
+        {(school || facts.length > 0) && (
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
+            {school && (
+              <li className="flex items-center gap-1.5">
+                <SiteIcon domain={domainOf(school.url)} school={school.school} fallback={initials(school.school).slice(0, 1)} className="size-5 rounded text-[0.625rem]" />
+                {[school.school, school.degree].filter(Boolean).join(", ")}
+              </li>
+            )}
             {facts.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-1.5"><Icon className="size-4 shrink-0" aria-hidden />{text}</li>)}
           </ul>
         )}
@@ -134,6 +141,7 @@ function Contents({ folio, showPlanning }: { folio: Folio; showPlanning: boolean
   const count = (id: string, name: string, total: number) => ({ id, name, total, show: total > 0 || editable });
   const groups = [
     [
+      count("education", "Education", folio.education.length),
       count("papers", "Papers", folio.publications.length),
       count("activities", "Experience and activities", folio.activities.length),
       count("updates", "Updates", folio.updates.length),

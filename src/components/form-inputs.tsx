@@ -1,7 +1,8 @@
 "use client";
 
 import { FileText, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { SiteIcon, initials } from "@/components/site-icon";
 import { createClient } from "@/lib/supabase/client";
 
 export function TagsInput({ id, value, onChange }: { id: string; value: string[]; onChange: (tags: string[]) => void }) {
@@ -33,6 +34,34 @@ export function TagsInput({ id, value, onChange }: { id: string; value: string[]
           } else if (event.key === "Backspace" && !draft) onChange(value.slice(0, -1));
         }}
       />
+    </div>
+  );
+}
+
+/** Suggests universities while typing, and shows the logo that will be used. */
+export function SchoolInput({ id, value, onChange, ...rest }: Omit<React.ComponentProps<"input">, "value" | "onChange"> & { id: string; value: string; onChange: (school: string) => void }) {
+  const [settled, setSettled] = useState(value);
+  const [names, setNames] = useState<string[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setSettled(value);
+      try {
+        const response = await fetch(`/api/schools?q=${encodeURIComponent(value)}`, { signal: controller.signal });
+        if (response.ok) setNames(await response.json());
+      } catch {
+        // Suggestions are optional: any name can be typed.
+      }
+    }, 250);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [value]);
+
+  return (
+    <div className="flex items-center gap-2">
+      <SiteIcon key={settled} school={settled} fallback={initials(settled || "?")} className="size-10" />
+      <input {...rest} id={id} list={`${id}-names`} autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} />
+      <datalist id={`${id}-names`}>{names.map((name) => <option key={name} value={name} />)}</datalist>
     </div>
   );
 }

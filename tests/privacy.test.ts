@@ -18,7 +18,7 @@ async function signUp(name: string) {
   return { db, id: data.user!.id };
 }
 
-const TABLES = ["profiles", "publications", "activities", "updates", "labs", "lab_tasks", "recommenders"];
+const TABLES = ["profiles", "education", "publications", "activities", "updates", "labs", "lab_tasks", "recommenders"];
 const pdf = new Blob(["%PDF-1.4"], { type: "application/pdf" });
 
 describe("one user can't reach another's data", () => {
@@ -31,6 +31,7 @@ describe("one user can't reach another's data", () => {
     labId = (await createItem(ada.db, "lab", { lab_name: "Ada's lab" })).id;
     await Promise.all([
       createItem(ada.db, "lab_task", { lab_id: labId, title: "Task" }),
+      createItem(ada.db, "education", { school: "Yale University" }),
       createItem(ada.db, "publication", { title: "Paper" }),
       createItem(ada.db, "activity", { title: "Activity" }),
       createItem(ada.db, "update", { body: "Update" }),

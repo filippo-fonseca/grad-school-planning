@@ -27,7 +27,6 @@ export const RECOMMENDER_STATUS = ["considering", "asked", "agreed", "submitted"
 export const profileInput = z.object({
   name: text(120).describe("Full name"),
   headline: text(200).describe("One line under the name, such as 'Building soft robots for cardiac surgery'"),
-  school: text(200).describe("Current university, degree and class year"),
   location: text(120),
   target_term: text(60).describe("When they plan to start grad school, such as 'Fall 2028'"),
   bio: text(600).describe("Short introduction, two or three sentences"),
@@ -45,6 +44,15 @@ export const profileInput = z.object({
     .nullable(),
   avatar_path: filePath.describe("Photo, as a path returned by create_upload_url"),
   resume_path: filePath.describe("Resume PDF, as a path returned by create_upload_url"),
+});
+
+export const educationInput = z.object({
+  school: text(200).min(1, "Add the school's name").describe("Full name, such as 'Yale University'. The logo is found from it"),
+  degree: text(300).describe("Degree and field, such as 'B.S. Mechanical Engineering'"),
+  start_date: date,
+  end_date: date.describe("Graduation date, or the expected one"),
+  details: text(3000).describe("Honors, GPA, thesis or relevant coursework"),
+  url: url.describe("School website. Only needed when the logo isn't found from the name"),
 });
 
 export const publicationInput = z.object({
@@ -115,6 +123,7 @@ export const recommenderInput = z.object({
 
 /** Each kind of item: its table, its schema, and the fields needed to create one. */
 export const ITEMS = {
+  education: { table: "education", schema: educationInput, required: ["school"] },
   publication: { table: "publications", schema: publicationInput, required: ["title"] },
   activity: { table: "activities", schema: activityInput, required: ["title"] },
   update: { table: "updates", schema: updateInput, required: ["body"] },
@@ -127,6 +136,7 @@ export type ItemKind = keyof typeof ITEMS;
 
 type Row<T extends z.ZodType> = z.infer<T> & { id: string };
 export type Profile = z.infer<typeof profileInput>;
+export type Education = Row<typeof educationInput>;
 export type Publication = Row<typeof publicationInput>;
 export type Activity = Row<typeof activityInput>;
 export type Update = Row<typeof updateInput>;
@@ -136,6 +146,7 @@ export type Recommender = Row<typeof recommenderInput>;
 
 export type Folio = {
   profile: Profile;
+  education: Education[];
   publications: Publication[];
   activities: Activity[];
   updates: Update[];

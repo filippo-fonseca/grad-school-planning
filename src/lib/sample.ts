@@ -13,7 +13,6 @@ export function sampleFolio(today: Date): Folio {
     profile: {
       name: "Maya Okafor",
       headline: "Teaching soft machines to work with the heart",
-      school: "Northfield University, B.S. Mechanical Engineering",
       location: "Northfield",
       target_term: `Fall ${year + 1}`,
       bio: "I build soft robotic devices that support failing hearts, and the models that tell them when to help. Before that, I took apart every appliance in my parents' house.",
@@ -23,6 +22,9 @@ export function sampleFolio(today: Date): Folio {
       website_url: "https://example.com", linkedin_url: "https://www.linkedin.com", scholar_url: "https://scholar.google.com", github_username: null, orcid: null,
       avatar_path: null, resume_path: null,
     },
+    education: [
+      { id: "e1", school: "Northfield University", degree: "B.S. Mechanical Engineering", start_date: `${year - 3}-08-25`, end_date: `${year + 1}-05-20`, details: "Senior thesis on strain sensing in soft cardiac devices.", url: null },
+    ],
     publications: [
       { ...paper, id: "p1", pinned: true, title: "Beat-synchronous actuation of a soft cardiac sleeve using strain feedback", authors: "Maya Okafor, Teo Lindqvist, Ines Marchetti", venue: "IEEE ICRA", year, status: "accepted", tags: ["Soft robotics", "Closed-loop control"], abstract: "Soft sleeves can support a failing ventricle, but most run on a fixed clock. We drive one from strain measured on the tissue surface, and show that it stays in step through simulated arrhythmia." },
       { ...paper, id: "p2", title: "Learning ventricular stiffness from sparse surface strain", authors: "Teo Lindqvist, Maya Okafor, Ines Marchetti", venue: "arXiv", year: year - 1, status: "preprint", tags: ["Physics-informed learning"], abstract: "" },

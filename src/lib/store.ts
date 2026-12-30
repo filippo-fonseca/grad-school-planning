@@ -42,7 +42,7 @@ function parse(schema: z.ZodObject, input: unknown): Values {
 
 function check(error: { code?: string; message: string } | null) {
   if (!error) return;
-  if (error.code === "23514" && error.message.includes('"activities_check"')) throw new UserError("The end date is before the start date.");
+  if (error.code === "23514" && error.message.includes("_dates_check")) throw new UserError("The end date is before the start date.");
   if (error.code === "23514") throw new UserError("One of those values isn't allowed. Check the dates, links and files.");
   if (error.code === "23503") throw new UserError("That lab no longer exists.");
   console.error("Database error", error);
@@ -50,8 +50,12 @@ function check(error: { code?: string; message: string } | null) {
 }
 
 export async function loadFolio(db: SupabaseClient): Promise<Folio> {
-  const [profile, publications, activities, updates, labs, tasks, recommenders] = await Promise.all([
+  const [profile, education, publications, activities, updates, labs, tasks, recommenders] = await Promise.all([
     db.from("profiles").select("*").maybeSingle(),
+    db.from("education").select("*")
+      .order("end_date", { ascending: false, nullsFirst: true })
+      .order("start_date", { ascending: false, nullsFirst: false })
+      .order("created_at"),
     db.from("publications").select("*")
       .order("pinned", { ascending: false })
       .order("year", { ascending: false, nullsFirst: true })
@@ -67,12 +71,13 @@ export async function loadFolio(db: SupabaseClient): Promise<Folio> {
     db.from("lab_tasks").select("*").order("created_at").order("id"),
     db.from("recommenders").select("*").order("created_at"),
   ]);
-  for (const result of [profile, publications, activities, updates, labs, tasks, recommenders]) check(result.error);
+  for (const result of [profile, education, publications, activities, updates, labs, tasks, recommenders]) check(result.error);
   if (!profile.data) throw new UserError("This account no longer exists.");
 
   const tasksByLab = Map.groupBy((tasks.data ?? []) as LabTask[], (task) => task.lab_id);
   return {
     profile: profile.data as Profile,
+    education: education.data ?? [],
     publications: publications.data ?? [],
     activities: activities.data ?? [],
     updates: updates.data ?? [],

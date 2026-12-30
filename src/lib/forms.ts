@@ -7,7 +7,7 @@ import {
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "tags" | "select" | "date" | "url" | "email" | "number" | "checkbox" | "pdf" | "image";
+  type?: "text" | "textarea" | "tags" | "select" | "date" | "url" | "email" | "number" | "checkbox" | "school" | "pdf" | "image";
   options?: readonly string[];
   placeholder?: string;
   hint?: string;
@@ -16,7 +16,7 @@ export type Field = {
   rows?: number;
 };
 
-export type FormKind = "profile" | "publication" | "activity" | "update" | "lab" | "recommender";
+export type FormKind = "profile" | "education" | "publication" | "activity" | "update" | "lab" | "recommender";
 
 export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: Record<string, unknown> }> = {
   profile: {
@@ -27,7 +27,6 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "name", label: "Name", half: true },
       { name: "location", label: "Location", half: true },
       { name: "headline", label: "Headline", placeholder: "Building soft robots for cardiac surgery" },
-      { name: "school", label: "School and year", half: true, placeholder: "Yale, B.S. Mechanical Engineering, 2028" },
       { name: "target_term", label: "Starting grad school", half: true, placeholder: "Fall 2028" },
       { name: "bio", label: "Bio", type: "textarea", rows: 3, hint: "Two or three sentences" },
       { name: "interests", label: "Research interests", type: "tags" },
@@ -39,6 +38,18 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "website_url", label: "Website", type: "url", half: true },
       { name: "orcid", label: "ORCID iD", half: true, placeholder: "0000-0002-1825-0097" },
       { name: "accent", label: "Page color", type: "select", options: ACCENTS, half: true },
+    ],
+  },
+  education: {
+    noun: "school",
+    defaults: {},
+    fields: [
+      { name: "school", label: "School", type: "school", required: true, placeholder: "Yale University", hint: "The logo comes from the name" },
+      { name: "degree", label: "Degree and field", placeholder: "B.S. Mechanical Engineering" },
+      { name: "start_date", label: "Started", type: "date", half: true },
+      { name: "end_date", label: "Graduated, or expected", type: "date", half: true },
+      { name: "details", label: "Honors, GPA, coursework", type: "textarea", rows: 3 },
+      { name: "url", label: "School website", type: "url", hint: "Only needed if the logo is missing or wrong" },
     ],
   },
   publication: {
@@ -90,7 +101,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "url", label: "Lab website", type: "url", half: true, hint: "Its logo comes from here" },
       { name: "pi_name", label: "Principal investigator", half: true },
       { name: "pi_email", label: "PI email", type: "email", half: true },
-      { name: "university", label: "University", half: true },
+      { name: "university", label: "University", type: "school", half: true },
       { name: "program", label: "Program", half: true, placeholder: "PhD in Bioengineering" },
       { name: "summary", label: "What they do", type: "textarea", rows: 2, hint: "A sentence or two" },
       { name: "why_fit", label: "Why it fits you", type: "textarea", rows: 3 },

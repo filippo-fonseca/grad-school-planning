@@ -6,7 +6,7 @@ import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
 import { SiteIcon, initials } from "@/components/site-icon";
 import { formatDate, formatRange } from "@/lib/dates";
-import { label, type Activity, type Publication, type Update } from "@/lib/schema";
+import { label, type Activity, type Education, type Publication, type Update } from "@/lib/schema";
 import { detectVenue, domainOf } from "@/lib/venues";
 
 export function PdfFrame({ path, title }: { path: string; title: string }) {
@@ -85,6 +85,33 @@ export function Papers({ papers, owner }: { papers: Publication[]; owner: string
   );
 }
 
+export function Schools({ education }: { education: Education[] }) {
+  const editable = useEditor();
+  if (!education.length && !editable) return null;
+  return (
+    <Section id="education" title="Education" action={<AddButton kind="education">Add school</AddButton>}>
+      {education.length ? (
+        <ul className="card divide-y divide-line">
+          {education.map((entry) => (
+            <li key={entry.id} className="flex gap-4 p-5">
+              <SiteIcon domain={domainOf(entry.url)} school={entry.school} fallback={initials(entry.school)} className="size-14" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h3 className="text-lg font-semibold wrap-anywhere">{entry.school}</h3>
+                  <p className="text-sm text-muted tabular-nums">{formatRange(entry.start_date, entry.end_date)}</p>
+                </div>
+                {entry.degree && <p>{entry.degree}</p>}
+                {entry.details && <Paragraphs text={entry.details} className="mt-2 max-w-prose text-[0.9375rem] text-muted" />}
+              </div>
+              <EditButton kind="education" item={entry} name={entry.school} />
+            </li>
+          ))}
+        </ul>
+      ) : <Empty>Add your university and its logo appears next to your degree.</Empty>}
+    </Section>
+  );
+}
+
 export function Activities({ activities }: { activities: Activity[] }) {
   const editable = useEditor();
   if (!activities.length && !editable) return null;
@@ -94,7 +121,7 @@ export function Activities({ activities }: { activities: Activity[] }) {
         <ul className="card divide-y divide-line">
           {activities.map((activity) => (
             <li key={activity.id} className="flex gap-4 p-5">
-              <SiteIcon domain={domainOf(activity.url)} fallback={initials(activity.organization || activity.title)} />
+              <SiteIcon domain={domainOf(activity.url)} school={activity.organization} fallback={initials(activity.organization || activity.title)} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3 className="font-semibold wrap-anywhere">
