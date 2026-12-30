@@ -1,5 +1,5 @@
 import {
-  ACTIVITY_KIND, LAB_PRIORITY, LAB_STATUS, PUBLICATION_STATUS, RECOMMENDER_STATUS, ACCENTS,
+  ACTIVITY_KIND, LAB_PRIORITY, LAB_STATUS, PUBLICATION_STATUS, RECOMMENDER_STATUS,
 } from "@/lib/schema";
 
 /** What each edit form shows, in order. Validation lives in schema.ts. */
@@ -32,12 +32,12 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "interests", label: "Research interests", type: "tags" },
       { name: "about", label: "About your research", type: "textarea", rows: 7, hint: "The long version. Leave a blank line between paragraphs." },
       { name: "resume_path", label: "Resume", type: "pdf" },
+      { name: "emails", label: "Your emails", type: "tags", hint: "School, personal, lab. These show on your page, and don't change how you log in." },
       { name: "linkedin_url", label: "LinkedIn", type: "url", half: true, placeholder: "https://linkedin.com/in/you" },
       { name: "github_username", label: "GitHub username", half: true, placeholder: "octocat" },
       { name: "scholar_url", label: "Google Scholar", type: "url", half: true },
       { name: "website_url", label: "Website", type: "url", half: true },
       { name: "orcid", label: "ORCID iD", half: true, placeholder: "0000-0002-1825-0097" },
-      { name: "accent", label: "Page color", type: "select", options: ACCENTS, half: true },
     ],
   },
   education: {

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 export function TagsInput({ id, value, onChange }: { id: string; value: string[]; onChange: (tags: string[]) => void }) {
   const [draft, setDraft] = useState("");
   const add = (text: string) => {
-    const fresh = text.split(",").map((tag) => tag.trim().slice(0, 60)).filter(Boolean);
+    const fresh = text.split(",").map((tag) => tag.trim().slice(0, 254)).filter(Boolean);
     onChange([...new Set([...value, ...fresh])]);
     setDraft("");
   };

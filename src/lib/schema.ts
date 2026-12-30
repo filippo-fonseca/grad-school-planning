@@ -32,7 +32,11 @@ export const profileInput = z.object({
   bio: text(600).describe("Short introduction, two or three sentences"),
   about: text(10000).describe("Longer description of research interests and goals. Blank lines separate paragraphs"),
   interests: tags(40).describe("Research interests, shown as pills"),
-  accent: z.enum(ACCENTS).describe("Color of the page"),
+  accent: z
+    .union([z.enum(ACCENTS), z.string().regex(/^#[0-9a-f]{6}$/, "Use a preset or a color such as #1d4ed8")])
+    .describe("Color of the page: a preset, or any color as lowercase hex such as #1d4ed8"),
+  emails: z.array(z.email("Enter full email addresses, such as you@school.edu").max(254)).max(5, "Link up to five emails")
+    .describe("Other addresses the user goes by, such as a school email. Not used to log in"),
   website_url: url,
   linkedin_url: url,
   scholar_url: url.describe("Google Scholar link"),

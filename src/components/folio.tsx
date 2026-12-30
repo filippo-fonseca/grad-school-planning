@@ -1,13 +1,15 @@
 "use client";
 
-import { ArrowUpRight, Download, Globe, GraduationCap, MapPin, Pencil } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowUpRight, Download, Globe, GraduationCap, Mail, MapPin, Pencil } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { AccentPicker } from "@/components/accent-picker";
 import { Activities, Papers, PdfFrame, Schools, Updates } from "@/components/accolades";
 import { Contours, GithubMark, LinkedinMark } from "@/components/brand";
 import { EditorProvider, useEditor } from "@/components/editor";
 import { Planning } from "@/components/planning";
 import { Paragraphs, Section } from "@/components/section";
 import { SiteIcon, initials } from "@/components/site-icon";
+import { accentProps } from "@/lib/accent";
 import type { Education, Folio, Profile } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
 
@@ -19,10 +21,12 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
   folio: Folio; seed: string; editable: boolean; showPlanning: boolean; github?: ReactNode;
 }) {
   const { profile } = folio;
+  const [picked, setPicked] = useState<string | null>(null);
+  const accent = picked ?? profile.accent;
   return (
     <EditorProvider enabled={editable}>
-      <div data-accent={profile.accent} className="mx-auto max-w-6xl px-4 pt-4 pb-24 sm:px-6">
-        <Header profile={profile} school={folio.education[0]} seed={seed} />
+      <div {...accentProps(accent)} className="mx-auto max-w-6xl px-4 pt-4 pb-24 sm:px-6">
+        <Header profile={profile} school={folio.education[0]} seed={seed} picker={editable && <AccentPicker accent={accent} onChange={setPicked} />} />
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
           <div className="grid content-start gap-10">
             <About profile={profile} />
@@ -48,7 +52,7 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
   );
 }
 
-function Header({ profile, school, seed }: { profile: Profile; school?: Education; seed: string }) {
+function Header({ profile, school, seed, picker }: { profile: Profile; school?: Education; seed: string; picker: ReactNode }) {
   const open = useEditor();
   const facts = [
     { icon: MapPin, text: profile.location },
@@ -56,8 +60,9 @@ function Header({ profile, school, seed }: { profile: Profile; school?: Educatio
   ].filter((fact) => fact.text);
 
   return (
-    <header className="card overflow-hidden">
-      <div className="h-32 overflow-hidden bg-accent text-on-accent sm:h-44"><Contours seed={seed} className="size-full" /></div>
+    <header className="card relative">
+      <div className="h-32 overflow-hidden rounded-t-[calc(1rem-1px)] bg-accent text-on-accent sm:h-44"><Contours seed={seed} className="size-full" /></div>
+      {picker}
       <div className="px-5 pb-6 sm:px-8">
         <div className="flex items-start justify-between gap-4">
           <div className="-mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
@@ -122,12 +127,17 @@ function Links({ profile }: { profile: Profile }) {
     { name: "Website", url: profile.website_url, icon: <Globe className="size-4" /> },
   ].filter((link) => link.url);
 
-  if (!links.length && !open) return null;
+  if (!links.length && !profile.emails.length && !open) return null;
   return (
     <nav aria-label="Links" className="card p-2">
       {links.map(({ name, url, icon }) => (
         <a key={name} href={url!} target="_blank" rel="noreferrer" className="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium hover:bg-sunken">
           {icon}{name}<ArrowUpRight className="ml-auto size-4 text-muted" aria-hidden />
+        </a>
+      ))}
+      {profile.emails.map((email) => (
+        <a key={email} href={`mailto:${email}`} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[0.9375rem] font-medium hover:bg-sunken">
+          <Mail className="size-4 shrink-0" aria-hidden /><span className="truncate" title={email}>{email}</span>
         </a>
       ))}
       {!links.length && <button type="button" onClick={() => open?.("profile", profile)} className="w-full rounded-lg px-3 py-2.5 text-left text-[0.9375rem] text-muted hover:bg-sunken">Add LinkedIn, GitHub and your resume</button>}

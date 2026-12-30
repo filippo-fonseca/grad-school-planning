@@ -19,6 +19,7 @@ export function sampleFolio(today: Date): Folio {
       about: "My work sits between solid mechanics and cardiology. A heart that is failing doesn't need a pump that replaces it. It needs a partner that matches its rhythm, and that is a control problem as much as a materials one.\n\nIn a PhD I want to close that loop: sensing strain from the tissue itself, predicting the next beat, and actuating only when the muscle falls behind.",
       interests: ["Soft robotics", "Cardiac mechanics", "Physics-informed learning", "Implantable sensing", "Control theory"],
       accent: "evergreen",
+      emails: [],
       website_url: "https://example.com", linkedin_url: "https://www.linkedin.com", scholar_url: "https://scholar.google.com", github_username: null, orcid: null,
       avatar_path: null, resume_path: null,
     },
