@@ -2,14 +2,15 @@
 
 import { ArrowUpRight, CalendarPlus, Lock, Mail, X } from "lucide-react";
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
-import { OptionPill, SelectInput } from "@/components/dropdown";
+import { OptionPill } from "@/components/dropdown";
 import { Avatar } from "@/components/avatar";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
+import { StatusSelect } from "@/components/status-select";
 import { addStarterTasksAction, deleteItemAction, saveItemAction } from "@/lib/actions";
 import { clusterByDate, countdown, daysBetween, formatDate, isSettled, urgency, type Urgency } from "@/lib/dates";
-import { LAB_STATUS, RECOMMENDER_STATUS, type ItemKind, type Lab, type LabTask, type Recommender } from "@/lib/schema";
+import { LAB_STATUS, RECOMMENDER_STATUS, type Lab, type LabTask, type Recommender } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
@@ -147,25 +148,6 @@ function Tasks({ lab }: { lab: Lab }) {
       )}
       {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
     </div>
-  );
-}
-
-function StatusSelect<T extends string>({ kind, id, name, status, options }: { kind: ItemKind; id: string; name: string; status: T; options: readonly T[] }) {
-  const editable = Boolean(useEditor());
-  const [shown, show] = useOptimistic(status);
-  const [failed, setFailed] = useState(false);
-  const [, start] = useTransition();
-  if (!editable) return <OptionPill value={status} />;
-  return (
-    <span className="inline-flex items-center gap-2">
-      <SelectInput name={`Status of ${name}`} options={options} value={shown} className="rounded-md hover:bg-sunken"
-        onChange={(next) => start(async () => {
-          show(next);
-          const result = await saveItemAction(kind, id, { status: next }).catch(() => ({ ok: false }));
-          setFailed(!result.ok);
-        })} />
-      {failed && <span role="alert" className="text-sm text-danger">Not saved</span>}
-    </span>
   );
 }
 
