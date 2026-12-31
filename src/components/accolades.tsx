@@ -2,9 +2,10 @@
 
 import { ArrowUpRight, Code2, Download, FileText, Pin } from "lucide-react";
 import { StatusSelect } from "@/components/status-select";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
+import { Sortable } from "@/components/sortable";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { formatDate, formatRange } from "@/lib/dates";
 import { isInTheWorks, label, PUBLICATION_STATUS, type Activity, type Education, type Publication, type Update } from "@/lib/schema";
@@ -25,14 +26,15 @@ function Authors({ authors, owner }: { authors: string; owner: string }) {
   });
 }
 
-function Paper({ paper, owner }: { paper: Publication; owner: string }) {
+function Paper({ paper, owner, handle }: { paper: Publication; owner: string; handle: ReactNode }) {
   const [showPdf, setShowPdf] = useState(false);
   const venue = detectVenue(paper);
   const link = paper.url ?? (paper.doi ? `https://doi.org/${paper.doi}` : null);
   const domain = venue?.domain ?? domainOf(paper.url);
 
   return (
-    <li className="card p-5">
+    <>
+      {handle}
       <div className="flex gap-4">
         <SiteIcon domain={domain} fallback={venue?.short ?? initials(paper.venue || paper.title)} color={venue?.color} />
         <div className="min-w-0 flex-1">
@@ -71,7 +73,7 @@ function Paper({ paper, owner }: { paper: Publication; owner: string }) {
         </div>
       )}
       {showPdf && paper.pdf_path && <div className="mt-4"><PdfFrame path={paper.pdf_path} title={paper.title} /></div>}
-    </li>
+    </>
   );
 }
 
@@ -94,7 +96,16 @@ export function Papers({ papers, owner }: { papers: Publication[]; owner: string
           {groups.map(({ name, list }) => (
             <div key={name}>
               {(groups.length > 1 || name === "In the works") && <p className="mb-2 text-sm font-medium text-muted">{name}</p>}
-              <ul className="grid gap-3">{list.map((paper) => <Paper key={paper.id} paper={paper} owner={owner} />)}</ul>
+              {/* Pinned papers stay on top, so they are a list of their own. */}
+              <div className="grid gap-3">
+                {[list.filter((paper) => paper.pinned), list.filter((paper) => !paper.pinned)].map((papers, index) => papers.length > 0 && (
+                  <div key={index}>
+                    <Sortable kind="publication" items={papers} name={(paper) => paper.title} className="grid gap-3" itemClassName="card p-5">
+                      {(paper, handle) => <Paper paper={paper} owner={owner} handle={handle} />}
+                    </Sortable>
+                  </div>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -109,9 +120,10 @@ export function Schools({ education }: { education: Education[] }) {
   return (
     <Section id="education" title="Education" action={<AddButton kind="education">Add school</AddButton>}>
       {education.length ? (
-        <ul className="card divide-y divide-line">
-          {education.map((entry) => (
-            <li key={entry.id} className="flex gap-4 p-5">
+        <Sortable kind="education" items={education} name={(entry) => entry.school} className="card divide-y divide-line" itemClassName="flex gap-4 p-5">
+          {(entry, handle) => (
+            <>
+              {handle}
               <SiteIcon domain={domainOf(entry.url)} school={entry.school} fallback={schoolMark} className="size-14" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -122,9 +134,9 @@ export function Schools({ education }: { education: Education[] }) {
                 {entry.details && <Paragraphs text={entry.details} className="mt-2 max-w-prose text-[0.9375rem] text-muted" />}
               </div>
               <EditButton kind="education" item={entry} name={entry.school} />
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+        </Sortable>
       ) : <Empty>Add your university and its logo appears next to your degree.</Empty>}
     </Section>
   );
@@ -136,9 +148,10 @@ export function Activities({ activities }: { activities: Activity[] }) {
   return (
     <Section id="activities" title="Experience and activities" action={<AddButton kind="activity">Add activity</AddButton>}>
       {activities.length ? (
-        <ul className="card divide-y divide-line">
-          {activities.map((activity) => (
-            <li key={activity.id} className="flex gap-4 p-5">
+        <Sortable kind="activity" items={activities} name={(activity) => activity.title} className="card divide-y divide-line" itemClassName="flex gap-4 p-5">
+          {(activity, handle) => (
+            <>
+              {handle}
               <SiteIcon domain={domainOf(activity.url)} school={activity.organization} fallback={initials(activity.organization || activity.title)} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -152,9 +165,9 @@ export function Activities({ activities }: { activities: Activity[] }) {
                 {activity.tags.length > 0 && <div className="mt-3"><Tags tags={activity.tags} /></div>}
               </div>
               <EditButton kind="activity" item={activity} name={activity.title} />
-            </li>
-          ))}
-        </ul>
+            </>
+          )}
+        </Sortable>
       ) : <Empty>Research jobs, clubs, teaching, awards, side projects. Add the ones you&apos;d mention in an interview.</Empty>}
     </Section>
   );
@@ -166,9 +179,9 @@ export function Updates({ updates }: { updates: Update[] }) {
   return (
     <Section id="updates" title="Updates" action={updates.length > 0 && <AddButton kind="update">Post update</AddButton>}>
       {updates.length ? (
-        <ol className="relative grid gap-5 border-l border-line pl-6">
-          {updates.map((update) => (
-            <li key={update.id} className="relative flex gap-3">
+        <Sortable as="ol" kind="update" items={updates} name={(update) => `update from ${formatDate(update.posted_on)}`} className="relative grid gap-5 border-l border-line pl-6" itemClassName="flex gap-3" handleClassName="h-9 w-5 -mr-3">
+          {(update, handle) => (
+            <>
               <span aria-hidden className="absolute top-1.5 -left-[1.82rem] size-2.5 rounded-full bg-accent ring-4 ring-bg" />
               <div className="min-w-0 flex-1">
                 <time dateTime={update.posted_on} className="text-sm text-muted">{formatDate(update.posted_on)}</time>
@@ -179,10 +192,11 @@ export function Updates({ updates }: { updates: Update[] }) {
                   </a>
                 )}
               </div>
+              {handle}
               <EditButton kind="update" item={update} name="update" />
-            </li>
-          ))}
-        </ol>
+            </>
+          )}
+        </Sortable>
       ) : (
         <button type="button" onClick={() => open?.("update")} className="card w-full px-5 py-4 text-left text-muted hover:border-accent">
           What happened in your research lately?

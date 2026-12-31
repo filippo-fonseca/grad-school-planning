@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { lookupDoi } from "@/lib/doi";
 import { ITEMS, type ItemKind } from "@/lib/schema";
-import { createItem, deleteItem, saveProfile, updateItem, UserError } from "@/lib/store";
+import { createItem, deleteItem, reorderItems, saveProfile, updateItem, UserError } from "@/lib/store";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
@@ -61,6 +61,14 @@ export async function addStarterTasksAction(labId: string) {
 export async function deleteItemAction(kind: ItemKind, id: string) {
   return run(async () => {
     await deleteItem(await createClient(), known(kind), id);
+    revalidatePath("/profile");
+    return null;
+  });
+}
+
+export async function reorderAction(kind: ItemKind, ids: string[]) {
+  return run(async () => {
+    await reorderItems(await createClient(), known(kind), ids);
     revalidatePath("/profile");
     return null;
   });

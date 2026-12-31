@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowUpRight, CalendarPlus, Lock, Mail, X } from "lucide-react";
-import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
+import { useOptimistic, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { OptionPill } from "@/components/dropdown";
 import { Avatar } from "@/components/avatar";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
+import { Sortable } from "@/components/sortable";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { StatusSelect } from "@/components/status-select";
 import { addStarterTasksAction, deleteItemAction, saveItemAction } from "@/lib/actions";
@@ -120,9 +121,10 @@ function Tasks({ lab }: { lab: Lab }) {
             <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(doneCount / tasks.length) * 100}%` }} /></div>
             <p className="shrink-0 text-sm text-muted tabular-nums">{doneCount} of {tasks.length} done</p>
           </div>
-          <ul>
-            {tasks.map((task: LabTask) => (
-              <li key={task.id} className="group flex items-center gap-2.5">
+          <Sortable kind="lab_task" items={tasks} name={(task: LabTask) => task.title} itemClassName="group flex items-center gap-2.5" handleClassName="absolute top-0.5 -left-5 h-7 w-5">
+            {(task, handle) => (
+              <>
+                {handle}
                 <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[0.9375rem]">
                   <input type="checkbox" className="size-4 shrink-0 accent-accent" checked={task.done} disabled={!editable}
                     onChange={(event) => { const done = event.target.checked; run(() => saveItemAction("lab_task", task.id, { done }), { id: task.id, done }); }} />
@@ -133,9 +135,9 @@ function Tasks({ lab }: { lab: Lab }) {
                   <button type="button" aria-label={`Remove ${task.title}`} className="grid size-7 place-items-center rounded text-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                     onClick={() => run(() => deleteItemAction("lab_task", task.id), { id: task.id, removed: true })}><X className="size-3.5" /></button>
                 )}
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          </Sortable>
         </>
       )}
       {editable && (
@@ -151,11 +153,12 @@ function Tasks({ lab }: { lab: Lab }) {
   );
 }
 
-function LabCard({ lab, today }: { lab: Lab; today: string }) {
+function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: ReactNode }) {
   const days = lab.deadline ? daysBetween(today, lab.deadline) : null;
   const settled = isSettled(lab.status);
   return (
-    <li className="card flex flex-col p-5">
+    <>
+      {handle}
       <div className="flex gap-4">
         <SiteIcon domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name)} className="size-12" />
         <div className="min-w-0 flex-1">
@@ -203,7 +206,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
       {lab.application_url && (
         <a className="btn mt-4 w-fit" href={lab.application_url} target="_blank" rel="noreferrer">Open application<ArrowUpRight className="size-4" /></a>
       )}
-    </li>
+    </>
   );
 }
 
@@ -239,7 +242,11 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
               ))}
             </div>
           )}
-          {shown.length ? <ul className="grid items-start gap-4 lg:grid-cols-2">{shown.map((lab) => <LabCard key={lab.id} lab={lab} today={today} />)}</ul>
+          {shown.length ? (
+            <Sortable kind="lab" items={shown} name={(lab) => lab.lab_name} className="grid items-start gap-4 lg:grid-cols-2" itemClassName="card flex flex-col p-5">
+              {(lab, handle) => <LabCard lab={lab} today={today} handle={handle} />}
+            </Sortable>
+          )
             : labs.length ? <Empty>No labs here yet.</Empty>
             : <Empty>Add the first lab you&apos;d love to join: who runs it, what they do and when applications close.</Empty>}
         </Section>
@@ -247,9 +254,10 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
         {(recommenders.length > 0 || editable) && (
           <Section id="letters" title="Recommendation letters" action={<AddButton kind="recommender">Add recommender</AddButton>}>
             {recommenders.length ? (
-              <ul className="card divide-y divide-line">
-                {recommenders.map((person) => (
-                  <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+              <Sortable kind="recommender" items={recommenders} name={(person) => person.name} className="card divide-y divide-line" itemClassName="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+                {(person, handle) => (
+                  <>
+                    {handle}
                     <Avatar name={person.name} path={person.photo_path} url={person.photo_url} />
                     <div className="min-w-40 flex-1">
                       <h3 className="font-semibold">{person.name}</h3>
@@ -259,9 +267,9 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
                     <StatusSelect kind="recommender" id={person.id} name={person.name} status={person.status} options={RECOMMENDER_STATUS} />
                     {person.email && <a href={`mailto:${person.email}`} aria-label={`Email ${person.name}`} title={person.email} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-sunken"><Mail className="size-4" /></a>}
                     <EditButton kind="recommender" item={person} name={person.name} />
-                  </li>
-                ))}
-              </ul>
+                  </>
+                )}
+              </Sortable>
             ) : <Empty>Most programs want three letters. Track who you&apos;ll ask, and who has said yes.</Empty>}
           </Section>
         )}
