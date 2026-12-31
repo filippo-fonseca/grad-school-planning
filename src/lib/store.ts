@@ -13,9 +13,12 @@ import {
 /** An error whose message is safe and useful to show to the person. */
 export class UserError extends Error {}
 
-const FILE_COLUMNS = ["avatar_path", "resume_path", "pdf_path", "photo_path"] as const;
+const FILE_COLUMNS = ["avatar_path", "banner_path", "resume_path", "pdf_path", "photo_path"] as const;
 
 type Values = Record<string, unknown>;
+
+/** Choices that only make sense for the value they were made for. */
+const TIED = { avatar_path: "avatar_frame", banner_path: "banner_frame", github_username: "github_repos" };
 
 /** Empty optional fields are stored as null, and a DOI link as the bare DOI. */
 export function normalize(values: Values, schema: z.ZodObject): Values {
@@ -96,6 +99,9 @@ export async function saveProfile(db: SupabaseClient, input: unknown) {
   const { data: before, error: readError } = await db.from("profiles").select("*").single();
   check(readError);
   if (!Object.keys(values).length) return before as Profile;
+  for (const [source, choice] of Object.entries(TIED)) {
+    if (source in values && values[source] !== before[source] && !(choice in values)) values[choice] = null;
+  }
   // PostgREST wants a filter on every update. Row level security already limits it to one row.
   const { data, error } = await db.from("profiles").update(values).eq("user_id", before.user_id).select().single();
   check(error);
