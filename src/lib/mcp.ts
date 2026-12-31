@@ -28,7 +28,7 @@ const NOUNS: Record<ItemKind, { title: string; about: string }> = {
   activity: { title: "activity", about: "research experience, a job, a club, teaching, an award or a project" },
   update: { title: "update", about: "a dated post in the profile's feed" },
   lab: { title: "target lab", about: "a lab or program the user may apply to, with its PI, deadline and status" },
-  program: { title: "program", about: "a degree program the user is applying to. Labs join it by having the same university and program name, and a lab with a new program name creates it, so only add one by hand when it has no labs yet" },
+  program: { title: "program", about: "a degree program the user is applying to. Labs join it by having the same university and program name, and a lab with a new program name creates it, so only add one by hand when it has no labs yet. It also holds how students there are funded, which you should look up on official pages and fill in" },
   lab_task: { title: "lab task", about: "a checklist item under a target lab" },
   recommender: { title: "recommender", about: "someone who may write a recommendation letter" },
 };

@@ -17,7 +17,7 @@ One private page for undergrads applying to grad school. Your research, papers, 
 - **Papers:** published ones and ones in the works (Pre-Submission, Under Review, Accepted), with publisher icons, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
 - **Experience and activities**, and a dated feed of **updates**.
 - **Planning:** a deadline timeline, a card per lab (PI, program, what they do, why it fits, status, checklist), recommendation letters, and a calendar file with reminders.
-- **Chances:** estimated odds for each program, with the evidence behind them. See [below](#how-chances-work).
+- **Chances:** estimated odds for each program, with the evidence behind them, and how its students are funded. See [below](#how-chances-work).
 - **Preview:** see the page the way a visitor would, with the planning half hidden.
 
 Pages are private. There is no public link to anyone's profile.
@@ -56,8 +56,9 @@ People apply to programs, not labs, so labs with the same university and program
 
 1. It opens a session, which gives it the whole profile, a guide, and a list of what's missing. It asks about the gaps, above all which PIs the user knows.
 2. It looks for PIs who suit the user better than the ones listed. The user adds or turns down each one.
-3. It fills in a fixed worksheet per program: the admission rate with its source, seven ratings from -2 to +2 with evidence, every listed PI, and next steps.
-4. The app checks the worksheet and does the math: the admission rate as odds, times one weight per point of rating. Unknowns widen the range. The weights are in `src/lib/chances.ts`. They are a judgment call, not fitted to admissions data.
+3. It looks up how each program pays its students: guaranteed, from the PI's grants, through an outside fellowship, or not at all. The app refuses an estimate until this has been checked.
+4. It fills in a fixed worksheet per program: the admission rate with its source, seven ratings from -2 to +2 with evidence, every listed PI, and next steps.
+5. The app checks the worksheet and does the math: the admission rate as odds, times one weight per point of rating. Unknowns widen the range. The weights are in `src/lib/chances.ts`. They are a judgment call, not fitted to admissions data.
 
 The app refuses a worksheet that is incomplete, has ratings the profile doesn't back up, or was made from facts that have changed since the agent read them. Every session is logged on the page.
 

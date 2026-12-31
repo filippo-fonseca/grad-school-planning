@@ -51,7 +51,7 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
             <Contents folio={folio} showPlanning={showPlanning} />
           </aside>
         </div>
-        {showPlanning && <Planning labs={folio.labs} recommenders={folio.recommenders} />}
+        {showPlanning && <Planning labs={folio.labs} programs={folio.programs} recommenders={folio.recommenders} />}
       </div>
     </EditorProvider>
   );

@@ -147,6 +147,7 @@ const HUES: Record<string, number> = {
   research: 250, extracurricular: 300, work: 50, teaching: 185, award: 85, project: 150, service: 0,
   contacted: 250, in_conversation: 300, applying: 75, submitted: 185, interview: 345, admitted: 150, declined: 25,
   dream: 300, target: 250, likely: 150, asked: 75, agreed: 250,
+  funded: 150, advisor_funded: 185, fellowship_expected: 75, not_guaranteed: 50, self_funded: 25,
 };
 
 /** One option as a colored tag. Options without a hue, such as "In progress", are gray. */

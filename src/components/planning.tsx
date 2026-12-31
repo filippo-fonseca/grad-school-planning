@@ -12,7 +12,7 @@ import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { StatusSelect } from "@/components/status-select";
 import { addStarterTasksAction, deleteItemAction, saveItemAction } from "@/lib/actions";
 import { clusterByDate, countdown, daysBetween, formatDate, isSettled, urgency, type Urgency } from "@/lib/dates";
-import { LAB_STATUS, RECOMMENDER_STATUS, type Lab, type LabTask, type Recommender } from "@/lib/schema";
+import { LAB_STATUS, RECOMMENDER_STATUS, type Lab, type LabTask, type Program, type Recommender } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
@@ -154,7 +154,7 @@ function Tasks({ lab }: { lab: Lab }) {
   );
 }
 
-function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: ReactNode }) {
+function LabCard({ lab, program, today, handle }: { lab: Lab; program?: Program; today: string; handle: ReactNode }) {
   const days = lab.deadline ? daysBetween(today, lab.deadline) : null;
   const settled = isSettled(lab.status);
   return (
@@ -179,6 +179,7 @@ function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: Reac
             </p>
           )}
           {lab.program && <p className="mt-0.5 line-clamp-2 text-sm text-muted" title={lab.program}>{lab.program}</p>}
+          {program && program.funding !== "unknown" && <p className="mt-2" title={program.funding_details || undefined}><OptionPill value={program.funding} /></p>}
         </div>
         <EditButton kind="lab" item={lab} name={lab.lab_name} />
       </div>
@@ -214,7 +215,7 @@ function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: Reac
 
 const FILTERS = { all: "All", open: "To do", settled: "Sent or decided" } as const;
 
-export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Recommender[] }) {
+export function Planning({ labs, programs, recommenders }: { labs: Lab[]; programs: Program[]; recommenders: Recommender[] }) {
   const editable = Boolean(useEditor());
   const today = useToday();
   const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
@@ -249,7 +250,7 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
           )}
           {shown.length ? (
             <Sortable kind="lab" items={shown} name={(lab) => lab.lab_name} className="grid items-start gap-4 lg:grid-cols-2" itemClassName="card flex flex-col p-5">
-              {(lab, handle) => <LabCard lab={lab} today={today} handle={handle} />}
+              {(lab, handle) => <LabCard lab={lab} program={programs.find((program) => program.id === lab.program_id)} today={today} handle={handle} />}
             </Sortable>
           )
             : labs.length ? <Empty>No labs here yet.</Empty>

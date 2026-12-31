@@ -42,9 +42,9 @@ export function sampleFolio(today: Date): Folio {
       { id: "u2", body: "The new sensor survived one million cycles. Nine million to go.", url: null, posted_on: inDays(-31) },
     ],
     programs: [
-      { id: halden, name: "PhD in Mechanical Engineering", university: "Halden Institute of Technology", url: null, notes: "" },
-      { id: portEllery, name: "PhD in Biomedical Engineering", university: "Port Ellery University", url: null, notes: "" },
-      { id: westmere, name: "PhD in Electrical Engineering", university: "Westmere College", url: null, notes: "" },
+      { id: halden, name: "PhD in Mechanical Engineering", university: "Halden Institute of Technology", url: null, funding: "funded", funding_details: "The department guarantees tuition, health insurance and a stipend of $41,000 a year for five years. You teach for two terms.", funding_url: "https://example.com", notes: "" },
+      { id: portEllery, name: "PhD in Biomedical Engineering", university: "Port Ellery University", url: null, funding: "advisor_funded", funding_details: "The first year is covered. After that your PI pays you from grants, so ask whether the group is funded through your degree.", funding_url: "https://example.com", notes: "" },
+      { id: westmere, name: "PhD in Electrical Engineering", university: "Westmere College", url: null, funding: "fellowship_expected", funding_details: "Admission comes with a tuition waiver but no stipend. Students are expected to win an outside fellowship, and most deadlines fall in October and November.", funding_url: "https://example.com", notes: "" },
     ],
     labs: [
       { ...lab, id: labId, program_id: halden, lab_name: "Living Machines Lab", pi_name: "Dr. Rosalind Achterberg", university: "Halden Institute of Technology", program: "PhD in Mechanical Engineering", summary: "Builds implantable soft robots that grow, sense and heal along with the body.", tags: ["Soft robotics", "Implants"], status: "in_conversation", priority: "dream", deadline: inDays(12), pi_connection: "Three emails about fatigue testing. She asked for my paper.", why_fit: "Their strain-limiting layers would solve the fatigue problem I keep running into.",

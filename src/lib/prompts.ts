@@ -90,6 +90,7 @@ You need web access for this. If you don't have it, say so and stop, and don't s
 - The PI is still at that university and leads the lab.
 - The lab has published in the last two years. Read at least two recent abstracts.
 - Whether the PI says they're taking students for my start term. If they don't say, write "not stated".
+- How the program pays its students: guaranteed by the university, paid from the PI's grants, or an outside fellowship expected.
 - The exact program I'd apply to, and its deadline and application link from the program's official site. If the deadline for my year isn't out yet, leave the deadline empty and put last year's date in the notes, marked as last year's.
 
 3. Add the best ones with add_lab
@@ -98,6 +99,7 @@ You need web access for this. If you don't have it, say so and stop, and don't s
 - why_fit: two to four sentences that connect one of their recent papers, by title, to something I've actually done. If the fit has a weak spot, say so.
 - priority: a mix of dream, target and likely. status: researching. tags: three to five topics.
 - notes: links to what you read, the date you checked, whether they're taking students, and anything unusual such as rotations, required tests or fees.
+- Then save the funding you found on each lab's program with update_program: funding, funding_details, funding_url. The program appears in get_folio once its lab is added.
 Don't add a lab that's already there. Update it if you found something new.
 
 4. Finish
@@ -118,6 +120,7 @@ Use the Gradfolio tools. If you don't have them, stop and tell me to connect Gra
 1. Call start_chances_session with trigger "requested". It gives you my whole profile, my programs with their labs, what's missing, and a guide. Follow the guide from start to finish.
 2. Before you estimate, ask me in one short message about whatever is missing. Always ask who I know: PIs I've met, worked with or written to, and people my recommenders know. Save my answers to the page.
 3. For each program, look for PIs who might suit me better than the ones on my list. Show me the best ones and why, let me choose, and update my list. Then estimate with the final list.
+   Also find out how each program pays its students, and tell me clearly if I'm expected to bring my own fellowship.
 4. Rate me honestly against the people who usually apply there. I'd rather hear something hard now than after the decisions come out. Back every rating with something on my page, something I told you, or a page you opened.
 5. Log each step as you go, so I can follow what you did.
 
