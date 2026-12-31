@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountMenu } from "@/components/account-menu";
 import { CopyButton } from "@/components/copy-button";
 import { TopBar } from "@/components/top-bar";
 import { PROMPTS } from "@/lib/prompts";
@@ -13,7 +14,7 @@ export default async function PromptsPage() {
   return (
     <>
       <TopBar home={user ? "/profile" : "/"}>
-        {user ? <Link className="btn" href="/profile">Back to your page</Link> : <Link className="btn btn-primary" href="/signup">Start your page</Link>}
+        {user ? <><Link className="btn" href="/profile">Back to your page</Link><AccountMenu email={user.email} /></> : <Link className="btn btn-primary" href="/signup">Start your page</Link>}
       </TopBar>
       <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Prompts for your agent</h1>
