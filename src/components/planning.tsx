@@ -2,12 +2,13 @@
 
 import { ArrowUpRight, CalendarPlus, Lock, Mail, X } from "lucide-react";
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
+import { OptionPill, SelectInput } from "@/components/dropdown";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
-import { SiteIcon, initials } from "@/components/site-icon";
+import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { addStarterTasksAction, deleteItemAction, saveItemAction } from "@/lib/actions";
 import { clusterByDate, countdown, daysBetween, formatDate, isSettled, urgency, type Urgency } from "@/lib/dates";
-import { label, LAB_STATUS, RECOMMENDER_STATUS, type ItemKind, type Lab, type LabTask, type Recommender } from "@/lib/schema";
+import { LAB_STATUS, RECOMMENDER_STATUS, type ItemKind, type Lab, type LabTask, type Recommender } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
 
 const utcToday = () => new Date().toISOString().slice(0, 10);
@@ -81,7 +82,7 @@ function ClusterLabel({ labs, today }: { labs: DatedLab[]; today: string }) {
   return (
     <div className="w-32 text-sm leading-snug">
       <div className="mb-1.5 flex -space-x-2">
-        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} domain={domainOf(lab.url)} school={lab.university} fallback={initials(lab.university || lab.lab_name).slice(0, 2)} className="size-8 rounded-lg ring-2 ring-surface" />)}
+        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name).slice(0, 2)} className="size-8 ring-2 ring-surface" />)}
       </div>
       <p className="truncate font-medium" title={labs.map((lab) => lab.lab_name).join(", ")}>{labs.length === 1 ? labs[0].lab_name : `${labs.length} labs`}</p>
       <p className="text-muted">{formatDate(labs[0].deadline, short)}{lastDeadline !== labs[0].deadline && ` to ${formatDate(lastDeadline, short)}`}</p>
@@ -153,20 +154,15 @@ function StatusSelect<T extends string>({ kind, id, name, status, options }: { k
   const [shown, show] = useOptimistic(status);
   const [failed, setFailed] = useState(false);
   const [, start] = useTransition();
-  if (!editable) return <span className="pill pill-accent">{label(status)}</span>;
+  if (!editable) return <OptionPill value={status} />;
   return (
     <span className="inline-flex items-center gap-2">
-      <select aria-label={`Status of ${name}`} value={shown} className="pill pill-accent min-h-7 pr-1 font-medium"
-        onChange={(event) => {
-          const next = event.target.value as T;
-          start(async () => {
-            show(next);
-            const result = await saveItemAction(kind, id, { status: next }).catch(() => ({ ok: false }));
-            setFailed(!result.ok);
-          });
-        }}>
-        {options.map((option) => <option key={option} value={option} className="bg-surface text-ink">{label(option)}</option>)}
-      </select>
+      <SelectInput name={`Status of ${name}`} options={options} value={shown} className="rounded-md hover:bg-sunken"
+        onChange={(next) => start(async () => {
+          show(next);
+          const result = await saveItemAction(kind, id, { status: next }).catch(() => ({ ok: false }));
+          setFailed(!result.ok);
+        })} />
       {failed && <span role="alert" className="text-sm text-danger">Not saved</span>}
     </span>
   );
@@ -178,7 +174,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
   return (
     <li className="card flex flex-col p-5">
       <div className="flex gap-4">
-        <SiteIcon domain={domainOf(lab.url)} school={lab.university} fallback={initials(lab.university || lab.lab_name)} className="size-12" />
+        <SiteIcon domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name)} className="size-12" />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-snug font-semibold wrap-anywhere">
             {lab.url ? <a href={lab.url} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline hover:underline-offset-4">{lab.lab_name}</a> : lab.lab_name}
@@ -191,7 +187,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
           )}
           {(lab.program || lab.university) && (
             <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-              {lab.url && lab.university && <SiteIcon school={lab.university} fallback={initials(lab.university).slice(0, 1)} className="size-5 rounded text-[0.625rem]" />}
+              {lab.url && lab.university && <SiteIcon school={lab.university} fallback={schoolMark} className="size-5" />}
               {[lab.program, lab.university].filter(Boolean).join(", ")}
             </p>
           )}
@@ -201,7 +197,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <StatusSelect kind="lab" id={lab.id} name={lab.lab_name} status={lab.status} options={LAB_STATUS} />
-        <span className="pill">{label(lab.priority)}</span>
+        <OptionPill value={lab.priority} />
         {lab.deadline && days !== null && (
           <p className="ml-auto text-right text-sm">
             <time dateTime={lab.deadline} className="font-medium">{formatDate(lab.deadline)}</time>

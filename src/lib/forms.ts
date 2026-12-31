@@ -14,6 +14,8 @@ export type Field = {
   half?: boolean;
   required?: boolean;
   rows?: number;
+  /** For a school: the field that gets its website. */
+  fills?: string;
 };
 
 export type FormKind = "profile" | "education" | "publication" | "activity" | "update" | "lab" | "recommender";
@@ -44,12 +46,12 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
     noun: "school",
     defaults: {},
     fields: [
-      { name: "school", label: "School", type: "school", required: true, placeholder: "Yale University", hint: "The logo comes from the name" },
+      { name: "school", label: "School", type: "school", required: true, placeholder: "Choose your school", fills: "url", hint: "Not listed? Type any name and pick it." },
       { name: "degree", label: "Degree and field", placeholder: "B.S. Mechanical Engineering" },
       { name: "start_date", label: "Started", type: "date", half: true },
       { name: "end_date", label: "Graduated, or expected", type: "date", half: true },
       { name: "details", label: "Honors, GPA, coursework", type: "textarea", rows: 3 },
-      { name: "url", label: "School website", type: "url", hint: "Only needed if the logo is missing or wrong" },
+      { name: "url", label: "School website", type: "url", hint: "Filled in when you pick a school. Change it if the link or logo is wrong." },
     ],
   },
   publication: {

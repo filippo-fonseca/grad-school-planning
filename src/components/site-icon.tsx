@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { Landmark } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 /**
- * A site's favicon, or else the logo of the named school, or else initials.
+ * A site's favicon, or else the logo of the named school, or else the fallback.
  * The server finds a school's website from its name.
  */
 export function SiteIcon({ domain, school, fallback, color, className = "size-11" }: {
-  domain?: string | null; school?: string; fallback: string; color?: string; className?: string;
+  domain?: string | null; school?: string; fallback: ReactNode; color?: string; className?: string;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const source = [
@@ -19,7 +20,7 @@ export function SiteIcon({ domain, school, fallback, color, className = "size-11
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center overflow-hidden rounded-xl border border-line font-display text-xs font-semibold ${className}`}
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-[24%] border border-line font-display text-xs font-semibold ${className}`}
       style={source ? { background: "#fff" } : color ? { background: color, color: "#fff", borderColor: "transparent" } : { background: "var(--sunken)" }}
     >
       {source ? (
@@ -33,6 +34,9 @@ export function SiteIcon({ domain, school, fallback, color, className = "size-11
     </span>
   );
 }
+
+/** Stands in for the logo of a school that has none. */
+export const schoolMark = <Landmark className="size-1/2 text-muted" />;
 
 export const initials = (name: string) =>
   name.split(/\s+/).filter((word) => /^[\p{Lu}\d]/u.test(word)).map((word) => [...word][0]).slice(0, 3).join("") || [...name.trim()].slice(0, 2).join("").toUpperCase();

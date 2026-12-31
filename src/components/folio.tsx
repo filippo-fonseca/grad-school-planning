@@ -8,7 +8,7 @@ import { Contours, GithubMark, LinkedinMark } from "@/components/brand";
 import { EditorProvider, useEditor } from "@/components/editor";
 import { Planning } from "@/components/planning";
 import { Paragraphs, Section } from "@/components/section";
-import { SiteIcon, initials } from "@/components/site-icon";
+import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { accentProps } from "@/lib/accent";
 import type { Education, Folio, Profile } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
@@ -79,7 +79,7 @@ function Header({ profile, school, seed, picker }: { profile: Profile; school?: 
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
             {school && (
               <li className="flex items-center gap-1.5">
-                <SiteIcon domain={domainOf(school.url)} school={school.school} fallback={initials(school.school).slice(0, 1)} className="size-5 rounded text-[0.625rem]" />
+                <SiteIcon domain={domainOf(school.url)} school={school.school} fallback={schoolMark} className="size-5" />
                 {[school.school, school.degree].filter(Boolean).join(", ")}
               </li>
             )}

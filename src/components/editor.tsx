@@ -2,10 +2,10 @@
 
 import { Pencil, Plus, X } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { SelectInput } from "@/components/dropdown";
 import { FileInput, SchoolInput, TagsInput } from "@/components/form-inputs";
 import { deleteItemAction, lookupDoiAction, saveItemAction, saveProfileAction } from "@/lib/actions";
 import { FORMS, type Field, type FormKind } from "@/lib/forms";
-import { label } from "@/lib/schema";
 
 type Values = Record<string, unknown>;
 type Target = { kind: FormKind; item: (Values & { id?: string }) | null };
@@ -83,7 +83,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
       try {
         const result = await work();
         if (result.ok) close();
-        else setError(result.error);
+        else setError(result.error.replace(/^(\w+)[\w.]*: /, (prefix, name) => { const field = fields.find((entry) => entry.name === name); return field ? `${field.label}: ` : prefix; }));
       } catch {
         setError("Couldn't reach the server. Your changes are still here, so try again.");
       }
@@ -111,7 +111,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
       >
         {kind === "publication" && !item && <DoiImport onFound={set} />}
         {fields.map((field) => (
-          <FieldRow key={field.name} field={field} value={values[field.name]} onChange={(value) => set({ [field.name]: value })}
+          <FieldRow key={field.name} field={field} value={values[field.name]} onChange={(value) => set({ [field.name]: value })} onFill={set}
             onBusy={(busy) => setUploads((count) => count + (busy ? 1 : -1))} />
         ))}
       </form>
@@ -139,7 +139,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
   );
 }
 
-function FieldRow({ field, value, onChange, onBusy }: { field: Field; value: unknown; onChange: (value: unknown) => void; onBusy: (busy: boolean) => void }) {
+function FieldRow({ field, value, onChange, onFill, onBusy }: { field: Field; value: unknown; onChange: (value: unknown) => void; onFill: (values: Values) => void; onBusy: (busy: boolean) => void }) {
   const { name, type = "text", hint, half, required, placeholder } = field;
   const id = `field-${name}`;
   const width = half ? "col-span-2 sm:col-span-1" : "col-span-2";
@@ -154,21 +154,24 @@ function FieldRow({ field, value, onChange, onBusy }: { field: Field; value: unk
   }
 
   const shared = { id, required, placeholder, className: "field", "aria-describedby": hint ? `${id}-hint` : undefined };
+  const picker = { id, name: field.label, describedBy: shared["aria-describedby"] };
   return (
     <div className={`${width} grid content-start gap-1.5`}>
       <label htmlFor={id} className="text-sm font-medium">{field.label}</label>
       {type === "textarea" ? (
         <textarea {...shared} rows={field.rows} value={value as string} onChange={(event) => onChange(event.target.value)} />
       ) : type === "select" ? (
-        <select {...shared} value={value as string} onChange={(event) => onChange(event.target.value)}>
-          {field.options!.map((option) => <option key={option} value={option}>{label(option)}</option>)}
-        </select>
+        <SelectInput {...picker} options={field.options!} value={value as string} onChange={onChange} />
       ) : type === "tags" ? (
         <TagsInput id={id} value={value as string[]} onChange={onChange} />
       ) : type === "pdf" || type === "image" ? (
         <FileInput id={id} kind={type} value={value as string | null} onChange={onChange} onBusy={onBusy} />
       ) : type === "school" ? (
-        <SchoolInput {...shared} value={value as string} onChange={onChange} />
+        <SchoolInput {...picker} required={required} placeholder={placeholder} value={value as string} onChange={(school, website) => {
+          // A new school makes the old one's website wrong, even when the new one isn't known.
+          const refill = field.fills && school !== value && (website || value);
+          onFill({ [name]: school, ...(refill ? { [field.fills!]: website ?? "" } : {}) });
+        }} />
       ) : type === "number" ? (
         <input {...shared} type="number" min={1900} max={2100} value={(value as number | null) ?? ""} onChange={(event) => onChange(event.target.value === "" ? null : event.target.valueAsNumber)} />
       ) : (

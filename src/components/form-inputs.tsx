@@ -1,8 +1,9 @@
 "use client";
 
-import { FileText, X } from "lucide-react";
+import { FileText, Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { SiteIcon, initials } from "@/components/site-icon";
+import { Dropdown, type Choice } from "@/components/dropdown";
+import { SiteIcon, schoolMark } from "@/components/site-icon";
 import { createClient } from "@/lib/supabase/client";
 
 export function TagsInput({ id, value, onChange }: { id: string; value: string[]; onChange: (tags: string[]) => void }) {
@@ -38,31 +39,54 @@ export function TagsInput({ id, value, onChange }: { id: string; value: string[]
   );
 }
 
-/** Suggests universities while typing, and shows the logo that will be used. */
-export function SchoolInput({ id, value, onChange, ...rest }: Omit<React.ComponentProps<"input">, "value" | "onChange"> & { id: string; value: string; onChange: (school: string) => void }) {
-  const [settled, setSettled] = useState(value);
-  const [names, setNames] = useState<string[]>([]);
+const pickLogo = (school: string) => <SiteIcon school={school} fallback={schoolMark} className="size-6" />;
+
+type Found = { schools: { name: string; website: string }[]; website: string | null };
+const NOTHING: Found = { schools: [], website: null };
+
+/** Searches universities by name, with their logos. Any other name can be used as typed. */
+export function SchoolInput({ id, name, value, onChange, required, placeholder, describedBy }: {
+  id: string; name: string; value: string; onChange: (school: string, website: string | null) => void; required?: boolean; placeholder?: string; describedBy?: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<Found & { query: string }>({ query: "", ...NOTHING });
+  const typed = query.trim();
 
   useEffect(() => {
+    if (!typed) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setSettled(value);
+      let result = NOTHING;
       try {
-        const response = await fetch(`/api/schools?q=${encodeURIComponent(value)}`, { signal: controller.signal });
-        if (response.ok) setNames(await response.json());
+        const response = await fetch(`/api/schools?v=2&q=${encodeURIComponent(typed)}`, { signal: controller.signal });
+        if (response.ok) result = await response.json();
       } catch {
         // Suggestions are optional: any name can be typed.
       }
-    }, 250);
+      if (!controller.signal.aborted) setFound({ query: typed, ...result });
+    }, 120);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [value]);
+  }, [typed]);
+
+  // The last results stay up while the next ones load, so the list doesn't flicker.
+  const names = typed ? found.schools.map((school) => school.name) : value ? [value] : [];
+  const choices: Choice[] = names.map((school) => ({
+    value: school, content: <>{pickLogo(school)}<span className="min-w-0 wrap-anywhere">{school}</span></>,
+  }));
+  const busy = Boolean(typed) && found.query !== typed;
+  if (typed && !busy && !names.some((school) => school.toLowerCase() === typed.toLowerCase())) {
+    choices.push({ value: typed, content: <><Plus className="mx-1 size-4 shrink-0 text-muted" /><span className="min-w-0 wrap-anywhere">Use &ldquo;{typed}&rdquo;</span></> });
+  }
+  if (!typed && value && !required) choices.push({ value: "", content: <><X className="mx-1 size-4 shrink-0 text-muted" />Clear</> });
 
   return (
-    <div className="flex items-center gap-2">
-      <SiteIcon key={settled} school={settled} fallback={initials(settled || "?")} className="size-10" />
-      <input {...rest} id={id} list={`${id}-names`} autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} />
-      <datalist id={`${id}-names`}>{names.map((name) => <option key={name} value={name} />)}</datalist>
-    </div>
+    <Dropdown
+      id={id} name={name} value={value} describedBy={describedBy} choices={choices} busy={busy}
+      query={query} onQuery={setQuery} onPick={(school) => onChange(school, typed ? found.schools.find(({ name }) => name === school)?.website ?? found.website : null)} placeholder="Search universities"
+      note={typed ? undefined : "Type a name or a short form, such as MIT"}
+    >
+      {value ? <>{pickLogo(value)}<span className="min-w-0 truncate">{value}</span></> : <span className="text-muted">{placeholder ?? "Choose a university"}</span>}
+    </Dropdown>
   );
 }
 

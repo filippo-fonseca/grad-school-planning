@@ -109,4 +109,16 @@
   color: var(--accent);
 }
 
+/* An option in a dropdown. --hue picks its color. */
+@utility tag {
+  display: inline-block;
+  border-radius: 0.3125rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  white-space: nowrap;
+  background: light-dark(oklch(0.92 var(--chroma, 0.05) var(--hue, 0)), oklch(0.36 var(--chroma, 0.06) var(--hue, 0)));
+  color: light-dark(oklch(0.36 var(--chroma, 0.08) var(--hue, 0)), oklch(0.92 var(--chroma, 0.05) var(--hue, 0)));
+}
+
 dialog::backdrop { background: rgb(10 16 14 / 0.5); }

@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowUpRight, Code2, Download, FileText, Pin } from "lucide-react";
+import { OptionPill } from "@/components/dropdown";
 import { useState } from "react";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
-import { SiteIcon, initials } from "@/components/site-icon";
+import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { formatDate, formatRange } from "@/lib/dates";
 import { label, type Activity, type Education, type Publication, type Update } from "@/lib/schema";
 import { detectVenue, domainOf } from "@/lib/venues";
@@ -42,7 +43,7 @@ function Paper({ paper, owner }: { paper: Publication; owner: string }) {
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             {paper.venue && <span className="font-medium">{paper.venue}</span>}
             {paper.year && <span className="text-muted tabular-nums">{paper.year}</span>}
-            {paper.status !== "published" && <span className="pill pill-accent">{label(paper.status)}</span>}
+            {paper.status !== "published" && <OptionPill value={paper.status} />}
             {paper.pinned && <span className="pill"><Pin className="size-3" />Pinned</span>}
           </p>
         </div>
@@ -94,7 +95,7 @@ export function Schools({ education }: { education: Education[] }) {
         <ul className="card divide-y divide-line">
           {education.map((entry) => (
             <li key={entry.id} className="flex gap-4 p-5">
-              <SiteIcon domain={domainOf(entry.url)} school={entry.school} fallback={initials(entry.school)} className="size-14" />
+              <SiteIcon domain={domainOf(entry.url)} school={entry.school} fallback={schoolMark} className="size-14" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3 className="text-lg font-semibold wrap-anywhere">{entry.school}</h3>
