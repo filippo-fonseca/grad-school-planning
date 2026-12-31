@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { AccountMenu } from "@/components/account-menu";
 import { CopyField, DeleteAccount, EmailForm, LinkedEmails, PasswordForm } from "@/components/settings-forms";
 import { TopBar } from "@/components/top-bar";
 import { revokeAgentAction } from "@/lib/actions";
@@ -29,7 +30,7 @@ export default async function Settings() {
 
   return (
     <>
-      <TopBar home="/profile"><Link className="btn" href="/profile">Back to your page</Link></TopBar>
+      <TopBar home="/profile"><Link className="btn" href="/profile">Back to your page</Link><AccountMenu email={user.email} /></TopBar>
       <main className="mx-auto grid max-w-2xl gap-5 px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
 
