@@ -54,7 +54,7 @@ Emails sent by the local stack appear at http://127.0.0.1:54324.
 | Command | What it checks |
 | --- | --- |
 | `npm test` | Unit tests |
-| `npm run test:privacy` | That users can't reach each other's data. Needs the local stack and the publishable key in your environment |
+| `npm run test:db` | That users can't reach each other's data, and that programs and chances work from start to finish. Needs the local stack and the publishable key in your environment |
 | `npm run lint`, `npm run typecheck` | Style and types |
 
 ## Host your own

@@ -23,7 +23,7 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  privacy:
+  database:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,4 +33,4 @@ jobs:
       - run: npx supabase start -x studio,imgproxy,supavisor,mailpit
       - run: |
           export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$(npx supabase status -o json | jq -r .PUBLISHABLE_KEY)
-          npm run test:privacy
+          npm run test:db

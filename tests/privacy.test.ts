@@ -18,7 +18,8 @@ async function signUp(name: string) {
   return { db, id: data.user!.id };
 }
 
-const TABLES = ["profiles", "education", "publications", "activities", "updates", "labs", "lab_tasks", "recommenders"];
+const TABLES = ["profiles", "education", "publications", "activities", "updates", "programs", "labs", "lab_tasks", "recommenders",
+  "chance_sessions", "chance_steps", "chance_estimates", "pi_suggestions"];
 const pdf = new Blob(["%PDF-1.4"], { type: "application/pdf" });
 
 describe("one user can't reach another's data", () => {
@@ -28,7 +29,7 @@ describe("one user can't reach another's data", () => {
 
   beforeAll(async () => {
     [ada, eve] = await Promise.all([signUp("Ada"), signUp("Eve")]);
-    labId = (await createItem(ada.db, "lab", { lab_name: "Ada's lab" })).id;
+    labId = (await createItem(ada.db, "lab", { lab_name: "Ada's lab", university: "Yale University", program: "PhD" })).id;
     await Promise.all([
       createItem(ada.db, "lab_task", { lab_id: labId, title: "Task" }),
       createItem(ada.db, "education", { school: "Yale University" }),
@@ -37,6 +38,15 @@ describe("one user can't reach another's data", () => {
       createItem(ada.db, "update", { body: "Update" }),
       createItem(ada.db, "recommender", { name: "Recommender" }),
     ]);
+    const { data: lab } = await ada.db.from("labs").select("program_id").single();
+    const program_id = lab!.program_id;
+    const { data: session } = await ada.db.from("chance_sessions").insert({ trigger: "requested", program_ids: [program_id] }).select().single();
+    const rows = await Promise.all([
+      ada.db.from("chance_steps").insert({ session_id: session!.id, kind: "note", body: "Note" }),
+      ada.db.from("chance_estimates").insert({ session_id: session!.id, program_id, low: 5, likely: 10, high: 20, confidence: "low", worksheet: {}, snapshot: {} }),
+      ada.db.from("pi_suggestions").insert({ session_id: session!.id, program_id, pi_name: "PI", lab_name: "Lab", url: "https://example.com", reason: "Reason" }),
+    ]);
+    expect(rows.map((row) => row.error)).toEqual([null, null, null]);
   });
 
   it("starts each account with its own profile", async () => {

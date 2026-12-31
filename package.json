@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run src",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:privacy": "vitest run tests/privacy",
+    "test:db": "vitest run tests/",
     "db:start": "supabase start",
     "db:reset": "supabase db reset"
   },
