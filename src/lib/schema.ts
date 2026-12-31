@@ -35,8 +35,8 @@ export const profileInput = z.object({
   accent: z
     .union([z.enum(ACCENTS), z.string().regex(/^#[0-9a-f]{6}$/, "Use a preset or a color such as #1d4ed8")])
     .describe("Color of the page: a preset, or any color as lowercase hex such as #1d4ed8"),
-  emails: z.array(z.email("Enter full email addresses, such as you@school.edu").max(254)).max(5, "Link up to five emails")
-    .describe("Other addresses the user goes by, such as a school email. Not used to log in"),
+  emails: z.array(z.string().trim().toLowerCase().pipe(z.email("Enter a full email address, such as you@school.edu").max(254))).max(5, "You can add up to five emails")
+    .describe("Other addresses the user goes by, such as a school email. Each one also logs them in, so only add addresses that are theirs"),
   website_url: url,
   linkedin_url: url,
   scholar_url: url.describe("Google Scholar link"),

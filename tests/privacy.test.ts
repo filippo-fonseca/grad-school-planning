@@ -61,6 +61,22 @@ describe("one user can't reach another's data", () => {
     expect((await loadFolio(ada.db)).labs[0].lab_name).toBe("Ada's lab");
   });
 
+  it("trades a linked email for the main one only with the right password, and stops guessing", async () => {
+    const visitor = createClient(url, key, { auth: { persistSession: false } });
+    const [main, linked, password] = [`${crypto.randomUUID()}@example.com`, `${crypto.randomUUID()}@school.edu`, crypto.randomUUID()];
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    expect((await db.auth.signUp({ email: main, password })).error).toBeNull();
+    await saveProfile(db, { emails: [linked.toUpperCase()] });
+    // Someone else listing the same address must not get in the way.
+    await saveProfile(eve.db, { emails: [linked] });
+    const ask = async (secret: string) => (await visitor.rpc("main_email_for_login", { linked_email: linked, password: secret })).data;
+    expect(await ask(password)).toBe(main);
+    expect(await Promise.all(Array.from({ length: 12 }, () => ask("wrong-password")))).toEqual(Array(12).fill(null));
+    expect(await ask(password)).toBeNull();
+    expect((await visitor.from("login_failures").select("*")).error).not.toBeNull();
+    expect((await eve.db.from("login_failures").select("*")).error).not.toBeNull();
+  }, 30_000);
+
   it("keeps files private", async () => {
     const path = `${ada.id}/${crypto.randomUUID()}-cv.pdf`;
     expect((await ada.db.storage.from("files").upload(path, pdf)).error).toBeNull();

@@ -26,7 +26,13 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = credentials.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: "That email and password don't match an account." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  let { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error?.code === "invalid_credentials") {
+    // It may be one of the account's linked emails. This gives the main one back only if the password is right.
+    const { email, password } = parsed.data;
+    const { data: main } = await supabase.rpc("main_email_for_login", { linked_email: email, password });
+    if (main) ({ error } = await supabase.auth.signInWithPassword({ email: main, password }));
+  }
   if (error?.code === "email_not_confirmed") return { error: "Confirm your email first. The link is in your inbox." };
   if (error?.status === 429) return { error: "Too many attempts. Wait a minute and try again." };
   if (error) return { error: "That email and password don't match an account." };

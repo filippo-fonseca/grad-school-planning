@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
-import { CopyField, DeleteAccount, EmailForm, PasswordForm } from "@/components/settings-forms";
+import { CopyField, DeleteAccount, EmailForm, LinkedEmails, PasswordForm } from "@/components/settings-forms";
 import { TopBar } from "@/components/top-bar";
 import { revokeAgentAction } from "@/lib/actions";
 import { signOut } from "@/lib/auth-actions";
@@ -21,7 +21,11 @@ export default async function Settings() {
   if (!user) redirect("/login?next=/settings");
   const list = await headers();
   const endpoint = `${list.get("x-forwarded-proto")?.split(",")[0] ?? "http"}://${list.get("host")}/api/mcp`;
-  const { data: grants } = await (await createClient()).auth.oauth.listGrants();
+  const db = await createClient();
+  const [{ data: grants }, { data: profile }] = await Promise.all([
+    db.auth.oauth.listGrants(),
+    db.from("profiles").select("emails").maybeSingle(),
+  ]);
 
   return (
     <>
@@ -29,8 +33,8 @@ export default async function Settings() {
       <main className="mx-auto grid max-w-2xl gap-5 px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
 
-        <Block title="Connect your AI agent">
-          <p className="text-pretty text-muted">Your agent can read and edit your whole page, planning included. Try asking it to add a paper by DOI, or to tell you what&apos;s due this month.</p>
+        <Block id="agent" title="Connect your AI agent">
+          <p className="text-pretty text-muted">Your agent can read and edit your whole page, planning included. Not sure what to ask? <Link href="/prompts" className="text-accent underline underline-offset-4">Copy a ready-made prompt</Link>.</p>
           <CopyField label="MCP server address" value={endpoint} />
           <ul className="grid gap-3 text-[0.9375rem]">
             <li><strong className="font-semibold">Claude:</strong> open Settings, then Connectors, add a custom connector and paste the address.</li>
@@ -54,10 +58,11 @@ export default async function Settings() {
         </Block>
 
         <Block id="password" title="Account">
-          <div className="flex items-center justify-between gap-4"><p className="min-w-0 truncate">{user.email}</p><form action={signOut}><button className="btn">Log out</button></form></div>
-          <p className="text-pretty text-muted">Log in with an email you&apos;ll keep after graduation. You can list your school email on your page with Edit profile.</p>
+          <p className="text-pretty text-muted">Add your school, lab and personal emails. Any of them logs you in with the same password, and they all show on your page except the main one. Password resets go to your main email, so make it one you&apos;ll keep after graduation.</p>
+          <LinkedEmails main={user.email} linked={profile?.emails ?? []} />
           <EmailForm />
           <PasswordForm />
+          <form action={signOut}><button className="btn">Log out</button></form>
         </Block>
 
         <Block title="Your data">

@@ -34,7 +34,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "interests", label: "Research interests", type: "tags" },
       { name: "about", label: "About your research", type: "textarea", rows: 7, hint: "The long version. Leave a blank line between paragraphs." },
       { name: "resume_path", label: "Resume", type: "pdf" },
-      { name: "emails", label: "Your emails", type: "tags", hint: "School, personal, lab. These show on your page, and don't change how you log in." },
+      { name: "emails", label: "Your emails", type: "tags", hint: "School, personal, lab. These show on your page, and each one also logs you in." },
       { name: "linkedin_url", label: "LinkedIn", type: "url", half: true, placeholder: "https://linkedin.com/in/you" },
       { name: "github_username", label: "GitHub username", half: true, placeholder: "octocat" },
       { name: "scholar_url", label: "Google Scholar", type: "url", half: true },
