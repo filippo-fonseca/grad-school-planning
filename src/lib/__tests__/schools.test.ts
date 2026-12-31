@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-const { schoolDomain, suggestSchools } = await import("@/lib/schools");
+const { schoolDomain, schoolWebsite, suggestSchools } = await import("@/lib/schools");
 
 describe("schoolDomain", () => {
   it.each([
@@ -18,7 +18,15 @@ describe("schoolDomain", () => {
 });
 
 it("suggests names that start with the query first", () => {
-  expect(suggestSchools("yale")[0]).toMatch(/yale/i);
-  expect(suggestSchools("berkeley")).toContain("University of California, Berkeley");
+  expect(suggestSchools("yale")[0].name).toMatch(/yale/i);
+  expect(suggestSchools("berkeley").map(({ name }) => name)).toContain("University of California, Berkeley");
+  expect(suggestSchools("mit")[0].name).toBe("Massachusetts Institute of Technology");
   expect(suggestSchools("y")).toEqual([]);
+});
+
+it("gives each school's website", () => {
+  expect(suggestSchools("yale university")[0]).toEqual({ name: "Yale University", website: "https://www.yale.edu" });
+  expect(schoolWebsite("Yale University, School of Engineering")).toBe("https://www.yale.edu");
+  expect(schoolWebsite("MIT")).toMatch(/mit\.edu$/);
+  expect(schoolWebsite("Engineers in Medicine")).toBeNull();
 });

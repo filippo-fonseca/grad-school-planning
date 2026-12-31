@@ -10,7 +10,7 @@ if (!response.ok) throw new Error(`Download failed: ${response.status}`);
 const schools = new Map();
 for (const { name, domains, web_pages } of await response.json()) {
   // The website is what has a logo. Email domains often don't serve a page.
-  const host = URL.parse(web_pages[0] ?? "")?.hostname.replace(/^www\d?\./, "") ?? domains[0];
+  const host = URL.parse(web_pages[0] ?? "")?.hostname ?? domains[0];
   if (name && host && !schools.has(name)) schools.set(name.trim(), host.toLowerCase());
 }
 const rows = [...schools].sort(([a], [b]) => a.localeCompare(b, "en")).map((row) => JSON.stringify(row));

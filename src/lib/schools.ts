@@ -3,7 +3,9 @@ import rows from "@/data/schools.json";
 
 /** Finds a university's website from its name, so its logo needs no link. */
 
-const SCHOOLS = rows as [name: string, domain: string][];
+const SCHOOLS = (rows as [name: string, host: string][]).map(([name, host]) => ({ name, host, domain: host.replace(/^www\d?\./, "") }));
+
+export type SchoolMatch = { name: string; website: string };
 
 // Names people actually write that the list spells differently.
 const ALIASES: Record<string, string> = {
@@ -20,7 +22,7 @@ const simplify = (name: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\bthe\b/g, "").replace(/\s+/g, " ").trim();
 
 const byName = new Map<string, string>();
-for (const [name, domain] of SCHOOLS) {
+for (const { name, domain } of SCHOOLS) {
   const key = simplify(name);
   if (!byName.has(key)) byName.set(key, domain);
 }
@@ -40,15 +42,24 @@ export function schoolDomain(name: string): string | null {
 }
 
 /** Up to eight names for a suggestion list, names that start with the query first. */
-export function suggestSchools(query: string): string[] {
+export function suggestSchools(query: string): SchoolMatch[] {
   const key = simplify(query);
   if (key.length < 2) return [];
-  const starts: string[] = [];
-  const contains: string[] = [];
-  for (const [name] of SCHOOLS) {
-    const simple = simplify(name);
-    if (simple.startsWith(key)) starts.push(name);
-    else if (simple.includes(` ${key}`)) contains.push(name);
+  const starts: typeof SCHOOLS = [];
+  const contains: typeof SCHOOLS = [];
+  for (const school of SCHOOLS) {
+    const simple = simplify(school.name);
+    if (simple.startsWith(key)) starts.push(school);
+    else if (simple.includes(` ${key}`)) contains.push(school);
   }
-  return [...starts, ...contains].slice(0, 8);
+  // "MIT" and "UC Berkeley" are short forms, not the start of a listed name.
+  const short = SCHOOLS.find(({ domain }) => domain.replace(/^web\./, "") === ALIASES[key]);
+  return [...new Set([...(short ? [short] : []), ...starts, ...contains])].slice(0, 8).map(({ name, host }) => ({ name, website: `https://${host}` }));
+}
+
+/** The website of a name typed by hand, or null when the list has no match. */
+export function schoolWebsite(name: string): string | null {
+  const domain = schoolDomain(name);
+  const host = domain && (SCHOOLS.find((school) => school.domain === domain)?.host ?? domain);
+  return host ? `https://${host}` : null;
 }
