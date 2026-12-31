@@ -37,8 +37,10 @@
 
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; overflow-wrap: anywhere; }
   h1, h2, h3 { font-family: var(--font-heading), system-ui, sans-serif; text-wrap: balance; }
+  /* Lets long text shorten inside a grid instead of widening the page. */
+  :where(.grid) > * { min-width: 0; }
   button, summary, select { cursor: pointer; }
   button:disabled { cursor: default; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -56,6 +58,7 @@
 
 @utility field {
   width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.625rem;

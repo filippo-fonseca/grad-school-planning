@@ -80,10 +80,10 @@ function Header({ profile, school, seed, picker }: { profile: Profile; school?: 
             {school && (
               <li className="flex items-center gap-1.5">
                 <SiteIcon domain={domainOf(school.url)} school={school.school} fallback={schoolMark} className="size-5" />
-                {[school.school, school.degree].filter(Boolean).join(", ")}
+                <span>{[school.school, school.degree].filter(Boolean).join(", ")}</span>
               </li>
             )}
-            {facts.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-1.5"><Icon className="size-4 shrink-0" aria-hidden />{text}</li>)}
+            {facts.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-1.5"><Icon className="size-4 shrink-0" aria-hidden /><span>{text}</span></li>)}
           </ul>
         )}
       </div>

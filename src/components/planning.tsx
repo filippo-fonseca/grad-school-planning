@@ -117,7 +117,7 @@ function Tasks({ lab }: { lab: Lab }) {
         <>
           <div className="mb-2 flex items-center gap-3">
             <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-sunken"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(doneCount / tasks.length) * 100}%` }} /></div>
-            <p className="text-sm text-muted tabular-nums">{doneCount} of {tasks.length} done</p>
+            <p className="shrink-0 text-sm text-muted tabular-nums">{doneCount} of {tasks.length} done</p>
           </div>
           <ul>
             {tasks.map((task: LabTask) => (
@@ -182,16 +182,17 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
           </h3>
           {lab.pi_name && (
             <p className="flex items-center gap-1.5 text-[0.9375rem]">
-              {lab.pi_name}
+              <span>{lab.pi_name}</span>
               {lab.pi_email && <a href={`mailto:${lab.pi_email}`} aria-label={`Email ${lab.pi_name}`} title={lab.pi_email} className="p-1 text-muted hover:text-accent"><Mail className="size-4" /></a>}
             </p>
           )}
-          {(lab.program || lab.university) && (
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
-              {lab.url && lab.university && <SiteIcon school={lab.university} fallback={schoolMark} className="size-5" />}
-              {[lab.program, lab.university].filter(Boolean).join(", ")}
+          {lab.university && (
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+              {lab.url && <SiteIcon school={lab.university} fallback={schoolMark} className="size-5" />}
+              <span className="truncate" title={lab.university}>{lab.university}</span>
             </p>
           )}
+          {lab.program && <p className="mt-0.5 line-clamp-2 text-sm text-muted" title={lab.program}>{lab.program}</p>}
         </div>
         <EditButton kind="lab" item={lab} name={lab.lab_name} />
       </div>
