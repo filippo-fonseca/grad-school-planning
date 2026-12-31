@@ -10,7 +10,7 @@ import { getUser } from "@/lib/supabase/server";
 const POINTS = [
   { icon: LayoutTemplate, title: "Already laid out", text: "Bio, interests, papers, activities, resume. Every section has its place, so you only fill in what's yours." },
   { icon: CalendarClock, title: "Labs and deadlines together", text: "Who runs each lab, what they do, why it fits, what's left to send and how many days remain." },
-  { icon: Bot, title: "Your AI agent can edit it", text: "Connect Claude or any MCP client. Ask it to add a paper or a lab, and it lands on your page." },
+  { icon: Bot, title: "Your AI agent can edit it", text: "Connect Claude or any MCP client. Copy a ready-made prompt, and it can fill in your page or find you labs." },
   { icon: Lock, title: "Private to you", text: "It reads like a public profile, but only you can open it. Export or delete everything at any time." },
 ];
 

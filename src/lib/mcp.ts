@@ -2,6 +2,7 @@ import type { McpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { daysBetween, isSettled } from "@/lib/dates";
 import { lookupDoi } from "@/lib/doi";
+import { PROMPTS } from "@/lib/prompts";
 import { ITEMS, profileInput, type ItemKind } from "@/lib/schema";
 import { createItem, deleteItem, loadFolio, saveProfile, updateItem, UserError } from "@/lib/store";
 import { createTokenClient } from "@/lib/supabase/server";
@@ -45,6 +46,10 @@ async function answer(ctx: ServerContext, work: (db: ReturnType<typeof createTok
 }
 
 export function registerTools(server: McpServer) {
+  for (const { id, title, about, text } of PROMPTS) {
+    server.registerPrompt(id, { title, description: about }, () => ({ messages: [{ role: "user", content: { type: "text", text } }] }));
+  }
+
   server.registerTool("get_folio", {
     title: "Read the whole page",
     description: "Everything the user has saved: profile, education, papers, activities, updates, target labs with their checklists, and recommenders.",
