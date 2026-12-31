@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, CalendarPlus, Lock, Mail, X } from "lucide-react";
+import { ArrowUpRight, CalendarPlus, Gauge, Lock, Mail, X } from "lucide-react";
+import Link from "next/link";
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { OptionPill } from "@/components/dropdown";
 import { Avatar } from "@/components/avatar";
@@ -192,6 +193,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
 
       {lab.summary && <Paragraphs text={lab.summary} className="mt-4 text-[0.9375rem]" />}
       {lab.tags.length > 0 && <div className="mt-3"><Tags tags={lab.tags} /></div>}
+      {lab.pi_connection && <p className="mt-4 text-[0.9375rem]"><span className="font-medium">How you know the PI:</span> {lab.pi_connection}</p>}
       {(lab.why_fit || lab.notes) && (
         <details className="mt-4 text-[0.9375rem]">
           <summary className="w-fit text-sm font-medium text-muted hover:text-ink">{lab.why_fit && lab.notes ? "Why it fits, and notes" : lab.why_fit ? "Why it fits" : "Notes"}</summary>
@@ -218,9 +220,12 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
 
   return (
     <div className="mt-16 border-t border-line pt-10">
-      <div className="mb-8">
-        <h2 id="planning" className="text-3xl font-semibold tracking-tight">Planning</h2>
-        <p className="mt-1 flex items-center gap-1.5 text-muted"><Lock className="size-4" aria-hidden />Your workspace. It never shows in the preview of your page.</p>
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="planning" className="text-3xl font-semibold tracking-tight">Planning</h2>
+          <p className="mt-1 flex items-center gap-1.5 text-muted"><Lock className="size-4" aria-hidden />Your workspace. It never shows in the preview of your page.</p>
+        </div>
+        <Link className="btn" href={editable ? "/chances" : "/demo/chances"}><Gauge className="size-4" />See your chances</Link>
       </div>
 
       <div className="grid gap-10">

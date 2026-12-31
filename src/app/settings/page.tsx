@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { AutoUpdate } from "@/components/chances";
 import { CopyField, DeleteAccount, EmailForm, LinkedEmails, PasswordForm } from "@/components/settings-forms";
 import { TopBar } from "@/components/top-bar";
 import { revokeAgentAction } from "@/lib/actions";
@@ -24,7 +25,7 @@ export default async function Settings() {
   const db = await createClient();
   const [{ data: grants }, { data: profile }] = await Promise.all([
     db.auth.oauth.listGrants(),
-    db.from("profiles").select("emails").maybeSingle(),
+    db.from("profiles").select("emails, chances_auto_update").maybeSingle(),
   ]);
 
   return (
@@ -42,6 +43,7 @@ export default async function Settings() {
               <CopyField label="Claude Code command" value={`claude mcp add --transport http gradfolio ${endpoint}`} /></li>
             <li><strong className="font-semibold">Anything else</strong> that supports remote MCP servers with OAuth: paste the address. No API key needed.</li>
           </ul>
+          <div className="border-t border-line pt-4"><AutoUpdate on={profile?.chances_auto_update ?? true} /></div>
           {grants && grants.length > 0 && (
             <div className="border-t border-line pt-4">
               <h3 className="font-semibold">Connected now</h3>

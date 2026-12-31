@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
-const PRIVATE = ["/profile", "/settings", "/oauth"];
+const PRIVATE = ["/profile", "/chances", "/settings", "/oauth"];
 
 /** Keeps the session fresh and sends signed-out visitors to the login page. */
 export async function proxy(request: NextRequest) {

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { answerSuggestion } from "@/lib/chances-store";
 import { lookupDoi } from "@/lib/doi";
 import { ITEMS, type ItemKind } from "@/lib/schema";
 import { createItem, deleteItem, saveProfile, updateItem, UserError } from "@/lib/store";
@@ -20,6 +21,12 @@ async function run<T>(work: () => Promise<T>): Promise<Result<T>> {
   }
 }
 
+/** Both pages show the same labs and profile. */
+function refresh() {
+  revalidatePath("/profile");
+  revalidatePath("/chances");
+}
+
 // Server actions are public endpoints, so the kind can't be trusted to be one of ours.
 function known(kind: ItemKind) {
   if (!Object.hasOwn(ITEMS, kind)) throw new UserError("Unknown kind of item.");
@@ -29,7 +36,7 @@ function known(kind: ItemKind) {
 export async function saveProfileAction(input: unknown) {
   return run(async () => {
     await saveProfile(await createClient(), input);
-    revalidatePath("/profile");
+    refresh();
     return null;
   });
 }
@@ -39,7 +46,7 @@ export async function saveItemAction(kind: ItemKind, id: string | null, input: u
     const db = await createClient();
     if (id) await updateItem(db, known(kind), id, input);
     else await createItem(db, known(kind), input);
-    revalidatePath("/profile");
+    refresh();
     return null;
   });
 }
@@ -53,7 +60,7 @@ export async function addStarterTasksAction(labId: string) {
     const db = await createClient();
     // One at a time, so the list keeps this order.
     for (const title of STARTER_TASKS) await createItem(db, "lab_task", { lab_id: labId, title });
-    revalidatePath("/profile");
+    refresh();
     return null;
   });
 }
@@ -61,7 +68,15 @@ export async function addStarterTasksAction(labId: string) {
 export async function deleteItemAction(kind: ItemKind, id: string) {
   return run(async () => {
     await deleteItem(await createClient(), known(kind), id);
-    revalidatePath("/profile");
+    refresh();
+    return null;
+  });
+}
+
+export async function answerSuggestionAction(id: string, decision: "added" | "dismissed") {
+  return run(async () => {
+    await answerSuggestion(await createClient(), id, decision);
+    refresh();
     return null;
   });
 }

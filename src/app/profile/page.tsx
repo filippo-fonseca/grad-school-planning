@@ -1,4 +1,4 @@
-import { Eye, PencilLine, Settings, Sparkles } from "lucide-react";
+import { Eye, Gauge, PencilLine, Settings, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,6 +26,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
         ) : (
           <>
             <a className="btn border-transparent bg-transparent max-sm:hidden" href="#planning">Planning</a>
+            <Link className="btn max-sm:px-2.5" href="/chances" title="Your chances"><Gauge className="size-4" /><span className="max-sm:sr-only">Chances</span></Link>
             <Link className="btn max-sm:px-2.5" href="/prompts" title="Prompts for your agent"><Sparkles className="size-4" /><span className="max-sm:sr-only">Agent prompts</span></Link>
             <Link className="btn" href="/profile?view=preview"><Eye className="size-4" />Preview</Link>
             <Link className="btn px-2" href="/settings" aria-label="Settings" title="Settings"><Settings className="size-4.5" /></Link>

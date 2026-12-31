@@ -124,4 +124,28 @@
   color: light-dark(oklch(0.36 var(--chroma, 0.08) var(--hue, 0)), oklch(0.92 var(--chroma, 0.05) var(--hue, 0)));
 }
 
+@utility switch {
+  appearance: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  padding: 0.1875rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 70%, var(--surface));
+  cursor: pointer;
+  transition: background 120ms;
+  &::before {
+    content: "";
+    display: block;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 999px;
+    background: var(--surface);
+    transition: translate 120ms;
+  }
+  &:checked { background: var(--accent); }
+  &:checked::before { translate: 1.25rem 0; }
+  &:disabled { cursor: default; }
+}
+
 dialog::backdrop { background: rgb(10 16 14 / 0.5); }
