@@ -61,7 +61,8 @@ Emails sent by the local stack appear at http://127.0.0.1:54324.
 2. In the Supabase dashboard, under Authentication:
    - **URL Configuration:** set the site URL, and add `https://your-site.example/**` to the redirect URLs.
    - **OAuth Server:** turn it on, set the authorization path to `/oauth/consent`, and allow dynamic client registration. Agents need this.
-   - **Emails:** set up your own SMTP server. Supabase's built-in one is only meant for testing.
+   - **Sign In / Providers > Email:** turn off "Confirm email" to let people sign up with just an email and password. Leave it on to check that they own the address.
+   - **Emails:** set up your own SMTP server for password resets, login email changes and confirmations. Supabase's built-in one is only meant for testing.
 3. Deploy to [Vercel](https://vercel.com/new) or any Node.js host with the variables from `.env.example`.
 
 ## How it fits together
