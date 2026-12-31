@@ -26,6 +26,7 @@ as $$
 declare
   wanted text := lower(trim(linked_email));
   found text;
+  candidate record;
 begin
   if wanted is null or password is null or length(wanted) > 254 or length(password) > 200 then
     return null;
@@ -43,13 +44,18 @@ begin
     return null;
   end if;
 
-  select u.email into found
-  from public.profiles p join auth.users u on u.id = p.user_id
-  where p.emails @> array[wanted]
-    and u.encrypted_password <> ''
-    and u.encrypted_password = extensions.crypt(password, u.encrypted_password)
-  order by p.created_at
-  limit 1;
+  -- A loop, because a join may check the password of every account in the database.
+  for candidate in
+    select u.email, u.encrypted_password as hash
+    from public.profiles p join auth.users u on u.id = p.user_id
+    where p.emails @> array[wanted] and u.encrypted_password <> ''
+    order by p.created_at
+  loop
+    if candidate.hash = extensions.crypt(password, candidate.hash) then
+      found := candidate.email;
+      exit;
+    end if;
+  end loop;
 
   if found is null then
     insert into public.login_failures (email) values (wanted);
