@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createItem, deleteItem, loadFolio, saveProfile, updateItem } from "@/lib/store";
+import { createItem, deleteItem, loadFolio, reorderItems, saveProfile, updateItem } from "@/lib/store";
 
 /** Runs against the local Supabase stack: `npx supabase start` first. */
 
@@ -51,6 +51,18 @@ describe("one user can't reach another's data", () => {
     expect(theirs.data).toEqual([]);
     const visitor = await createClient(url, key).from(table).select("user_id");
     expect(visitor.error).not.toBeNull();
+  });
+
+  it("reorders your own list and never someone else's", async () => {
+    const second = (await createItem(ada.db, "lab", { lab_name: "Second lab" })).id;
+    await reorderItems(ada.db, "lab", [second, labId]);
+    await expect(reorderItems(eve.db, "lab", [labId, second])).rejects.toThrow("aren't in this list");
+    // Straight to the database, past the check in the app.
+    expect((await eve.db.rpc("reorder_items", { item_table: "labs", ids: [labId, second] })).error).toBeNull();
+    expect((await ada.db.rpc("reorder_items", { item_table: "profiles", ids: [] })).error).not.toBeNull();
+    expect((await createClient(url, key).rpc("reorder_items", { item_table: "labs", ids: [] })).error).not.toBeNull();
+    expect((await loadFolio(ada.db)).labs.map((lab) => lab.id)).toEqual([second, labId]);
+    await deleteItem(ada.db, "lab", second);
   });
 
   it("refuses edits, deletions, planted rows and tasks on someone else's lab", async () => {
