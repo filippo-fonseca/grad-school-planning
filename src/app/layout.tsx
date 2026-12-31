@@ -6,9 +6,9 @@ const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin", "latin
 const heading = Bricolage_Grotesque({ variable: "--font-heading", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
-  title: { default: "Gradfolio", template: "%s | Gradfolio" },
+  title: { default: "Gradfolio: your grad school applications on one page", template: "%s | Gradfolio" },
   icons: "/icon.svg",
-  description: "One private page for your research, your papers and every grad school application.",
+  description: "A free, private page for your research, your target labs and every deadline.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
