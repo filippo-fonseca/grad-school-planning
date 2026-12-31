@@ -21,7 +21,7 @@ export function sampleFolio(today: Date): Folio {
       interests: ["Soft robotics", "Cardiac mechanics", "Physics-informed learning", "Implantable sensing", "Control theory"],
       accent: "evergreen",
       emails: [],
-      website_url: "https://example.com", linkedin_url: "https://www.linkedin.com", scholar_url: "https://scholar.google.com", github_username: null, orcid: null,
+      website_url: "https://example.com", linkedin_url: "https://www.linkedin.com", scholar_url: "https://scholar.google.com", github_username: null, github_repos: null, banner_path: null, avatar_frame: null, banner_frame: null, orcid: null,
       avatar_path: null, resume_path: null, applicant_notes: "", chances_auto_update: true,
     },
     education: [

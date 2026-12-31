@@ -24,6 +24,10 @@ export const LAB_STATUS = [
 export const LAB_PRIORITY = ["dream", "target", "likely"] as const;
 export const RECOMMENDER_STATUS = ["considering", "asked", "agreed", "submitted"] as const;
 
+const frame = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), zoom: z.number().min(1).max(4) }).nullable()
+  .describe("How the image sits in its frame. x and y are percentages, where 50 is centered and y 0 shows the top; zoom goes from 1 to 4. Null centers it");
+export type Frame = NonNullable<z.infer<typeof frame>>;
+
 export const profileInput = z.object({
   name: text(120).describe("Full name"),
   headline: text(200).describe("One line under the name, such as 'Building soft robots for cardiac surgery'"),
@@ -43,10 +47,15 @@ export const profileInput = z.object({
   github_username: z
     .union([z.literal(""), z.string().trim().regex(/^[A-Za-z0-9-]{1,39}$/, "Enter just the username, such as octocat")])
     .nullable(),
+  github_repos: z.array(z.string().trim().regex(/^[\w.-]{1,100}$/, "Enter just the repo's name")).max(30, "You can show up to 30 repos").nullable()
+    .describe("Names of the user's own public GitHub repos to show, in order. An empty list shows none, and null shows the most starred"),
   orcid: z
     .union([z.literal(""), z.string().trim().regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, "Enter an ORCID iD such as 0000-0002-1825-0097")])
     .nullable(),
   avatar_path: filePath.describe("Photo, as a path returned by create_upload_url"),
+  avatar_frame: frame,
+  banner_path: filePath.describe("Wide image across the top of the page, as a path returned by create_upload_url. Null shows a pattern in the page's color"),
+  banner_frame: frame,
   resume_path: filePath.describe("Resume PDF, as a path returned by create_upload_url"),
   applicant_notes: text(5000).describe("Private notes for estimating chances, never shown on the page: fellowships, test scores, limits on funding or location, anything else that matters. Only what the user chose to share"),
   chances_auto_update: z.boolean().describe("Whether agents keep the chances up to date on their own. Only the user changes this, in the app"),

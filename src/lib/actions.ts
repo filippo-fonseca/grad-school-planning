@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { answerSuggestion } from "@/lib/chances-store";
 import { lookupDoi } from "@/lib/doi";
 import { ITEMS, type ItemKind } from "@/lib/schema";
-import { createItem, deleteItem, saveProfile, updateItem, UserError } from "@/lib/store";
+import { createItem, deleteItem, reorderItems, saveProfile, updateItem, UserError } from "@/lib/store";
 import { createClient, getUser } from "@/lib/supabase/server";
 
 export type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
@@ -77,6 +77,14 @@ export async function answerSuggestionAction(id: string, decision: "added" | "di
   return run(async () => {
     await answerSuggestion(await createClient(), id, decision);
     refresh();
+    return null;
+  });
+}
+
+export async function reorderAction(kind: ItemKind, ids: string[]) {
+  return run(async () => {
+    await reorderItems(await createClient(), known(kind), ids);
+    revalidatePath("/profile");
     return null;
   });
 }

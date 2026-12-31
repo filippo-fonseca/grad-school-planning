@@ -8,11 +8,11 @@ import { daysBetween, isSettled } from "@/lib/dates";
 import { lookupDoi } from "@/lib/doi";
 import { PROMPTS } from "@/lib/prompts";
 import { ITEMS, profileInput, type ItemKind } from "@/lib/schema";
-import { createItem, deleteItem, loadFolio, saveProfile, updateItem, UserError } from "@/lib/store";
+import { createItem, deleteItem, loadFolio, reorderItems, saveProfile, updateItem, UserError } from "@/lib/store";
 import { createTokenClient } from "@/lib/supabase/server";
 
 export const INSTRUCTIONS = `Gradfolio is the user's private researcher profile and grad school application planner.
-Call get_folio first: it returns everything on the page, with the ids that updates need.
+Call get_folio first: it returns everything on the page, with the ids that updates need. Lists come in the order the page shows them; change it with reorder_items.
 Updates change only the fields you pass. Lists such as tags and interests are replaced whole, so include the entries to keep.
 Write in the user's own voice and never invent accomplishments, papers, people or dates. Check deadlines on the program's official site and leave them empty when unsure.
 Ask before deleting anything. To attach a PDF or photo, call create_upload_url, upload the file, then save the returned path.
@@ -36,8 +36,8 @@ const NOUNS: Record<ItemKind, { title: string; about: string }> = {
 const FILE_TYPES = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", webp: "image/webp" } as const;
 
 const strip = (row: object) => {
-  const { user_id: _user, created_at: _created, updated_at: _updated, ...rest } = row as Record<string, unknown>;
-  void _user; void _created; void _updated;
+  const { user_id: _user, created_at: _created, updated_at: _updated, position: _position, ...rest } = row as Record<string, unknown>;
+  void _user; void _created; void _updated; void _position;
   return rest;
 };
 
@@ -92,7 +92,8 @@ export function registerTools(server: McpServer) {
     annotations: { readOnlyHint: true },
   }, ({ today = new Date().toISOString().slice(0, 10) }, ctx) => answer(ctx, async (db) => {
     const { labs } = await loadFolio(db);
-    const open = labs.filter((lab) => !isSettled(lab.status));
+    const open = labs.filter((lab) => !isSettled(lab.status))
+      .toSorted((a, b) => (a.deadline ?? "").localeCompare(b.deadline ?? ""));
     return {
       upcoming: open.flatMap(({ id, lab_name, university, status, deadline, tasks }) =>
         deadline && deadline >= today
@@ -135,6 +136,13 @@ export function registerTools(server: McpServer) {
     }));
   }
 
+  server.registerTool("reorder_items", {
+    title: "Reorder a list",
+    description: "Set the order of one list on the page. Pass the ids in the order you want; items you leave out keep their place. Pinned papers always stay above the others. For lab tasks, pass tasks of one lab.",
+    inputSchema: z.object({ kind: z.enum(Object.keys(ITEMS) as [ItemKind, ...ItemKind[]]).exclude(["program"]), ids: z.array(z.uuid()).min(1).max(1000) }),
+    annotations: { idempotentHint: true, destructiveHint: false },
+  }, ({ kind, ids }, ctx) => answer(ctx, async (db) => ({ order: await reorderItems(db, kind, ids) })));
+
   server.registerTool("delete_item", {
     title: "Delete an item",
     description: "Permanently delete one item. Deleting a lab also deletes its tasks. Deleting a program also deletes its estimates. Confirm with the user first.",
@@ -157,7 +165,7 @@ export function registerTools(server: McpServer) {
 
   server.registerTool("create_upload_url", {
     title: "Get an upload link",
-    description: "Get a one-time link for uploading a file of up to 20 MB. PUT the file to upload_url with the given Content-Type, then save path in resume_path, avatar_path, a paper's pdf_path or a recommender's photo_path.",
+    description: "Get a one-time link for uploading a file of up to 20 MB. PUT the file to upload_url with the given Content-Type, then save path in resume_path, avatar_path, banner_path, a paper's pdf_path or a recommender's photo_path.",
     inputSchema: z.object({
       filename: z.string().min(1).max(200),
       type: z.enum(["pdf", "png", "jpg", "webp"]),

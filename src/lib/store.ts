@@ -13,9 +13,12 @@ import {
 /** An error whose message is safe and useful to show to the person. */
 export class UserError extends Error {}
 
-const FILE_COLUMNS = ["avatar_path", "resume_path", "pdf_path", "photo_path"] as const;
+const FILE_COLUMNS = ["avatar_path", "banner_path", "resume_path", "pdf_path", "photo_path"] as const;
 
 type Values = Record<string, unknown>;
+
+/** Choices that only make sense for the value they were made for. */
+const TIED = { avatar_path: "avatar_frame", banner_path: "banner_frame", github_username: "github_repos" };
 
 /** Empty optional fields are stored as null, and a DOI link as the bare DOI. */
 export function normalize(values: Values, schema: z.ZodObject): Values {
@@ -50,28 +53,33 @@ export function check(error: { code?: string; message: string } | null) {
   throw new UserError("Something went wrong while talking to the database. Try again.");
 }
 
+// Lists keep the order their owner chose. New items go first, except tasks and recommenders, which go last.
 export async function loadFolio(db: SupabaseClient): Promise<Folio> {
   const [profile, education, publications, activities, updates, programs, labs, tasks, recommenders] = await Promise.all([
     db.from("profiles").select("*").maybeSingle(),
     db.from("education").select("*")
+      .order("position", { nullsFirst: true })
       .order("end_date", { ascending: false, nullsFirst: true })
       .order("start_date", { ascending: false, nullsFirst: false })
       .order("created_at"),
     db.from("publications").select("*")
       .order("pinned", { ascending: false })
+      .order("position", { nullsFirst: true })
       .order("year", { ascending: false, nullsFirst: true })
       .order("created_at", { ascending: false }),
     db.from("activities").select("*")
+      .order("position", { nullsFirst: true })
       .order("end_date", { ascending: false, nullsFirst: true })
       .order("start_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false }),
     db.from("updates").select("*")
+      .order("position", { nullsFirst: true })
       .order("posted_on", { ascending: false })
       .order("created_at", { ascending: false }),
     db.from("programs").select("*").order("university").order("name"),
-    db.from("labs").select("*").order("deadline", { nullsFirst: false }).order("created_at"),
-    db.from("lab_tasks").select("*").order("created_at").order("id"),
-    db.from("recommenders").select("*").order("created_at"),
+    db.from("labs").select("*").order("position", { nullsFirst: true }).order("deadline", { nullsFirst: false }).order("created_at"),
+    db.from("lab_tasks").select("*").order("position", { nullsFirst: false }).order("created_at").order("id"),
+    db.from("recommenders").select("*").order("position", { nullsFirst: false }).order("created_at"),
   ]);
   for (const result of [profile, education, publications, activities, updates, programs, labs, tasks, recommenders]) check(result.error);
   if (!profile.data) throw new UserError("This account no longer exists.");
@@ -94,6 +102,9 @@ export async function saveProfile(db: SupabaseClient, input: unknown) {
   const { data: before, error: readError } = await db.from("profiles").select("*").single();
   check(readError);
   if (!Object.keys(values).length) return before as Profile;
+  for (const [source, choice] of Object.entries(TIED)) {
+    if (source in values && values[source] !== before[source] && !(choice in values)) values[choice] = null;
+  }
   // PostgREST wants a filter on every update. Row level security already limits it to one row.
   const { data, error } = await db.from("profiles").update(values).eq("user_id", before.user_id).select().single();
   check(error);
@@ -132,6 +143,36 @@ export async function deleteItem(db: SupabaseClient, kind: ItemKind, id: string)
   check(error);
   await removeReplacedFiles(db, before, {});
   return before;
+}
+
+/** Puts the given items in this order. Items of the same list that are left out stay where they are. */
+export async function reorderItems(db: SupabaseClient, kind: ItemKind, input: unknown) {
+  const parsed = z.array(z.uuid()).min(1).max(1000).safeParse(input);
+  if (!parsed.success) throw new UserError("Pass the ids of the items, in order.");
+  const ids = parsed.data;
+  const folio = await loadFolio(db);
+  const list: { id: string }[] = {
+    education: folio.education,
+    publication: folio.publications,
+    activity: folio.activities,
+    update: folio.updates,
+    lab: folio.labs,
+    lab_task: folio.labs.find((lab) => lab.tasks.some((task) => task.id === ids[0]))?.tasks ?? [],
+    recommender: folio.recommenders,
+    program: [], // Sorted by chances, so there is no order to save.
+  }[kind];
+  const order = mergeOrder(list.map((item) => item.id), ids);
+  const { error } = await db.rpc("reorder_items", { item_table: ITEMS[kind].table, ids: order });
+  check(error);
+  return order;
+}
+
+export function mergeOrder(current: string[], ids: string[]) {
+  const moved = new Set(ids);
+  if (moved.size !== ids.length) throw new UserError("Each id can only appear once.");
+  if (ids.some((id) => !current.includes(id))) throw new UserError("Some of those items aren't in this list anymore. Reload and try again.");
+  let next = 0;
+  return current.map((id) => (moved.has(id) ? ids[next++] : id));
 }
 
 async function readItem(db: SupabaseClient, kind: ItemKind, id: string): Promise<Values> {

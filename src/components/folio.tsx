@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Download, Globe, GraduationCap, Mail, MapPin, Pencil } from "lucide-react";
+import { ArrowUpRight, Camera, Download, Globe, GraduationCap, Mail, MapPin, Pencil } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { AccentPicker } from "@/components/accent-picker";
 import { Activities, Papers, PdfFrame, Schools, Updates } from "@/components/accolades";
 import { Contours, GithubMark, LinkedinMark } from "@/components/brand";
 import { EditorProvider, useEditor } from "@/components/editor";
+import { FramedImage, ImageDialog } from "@/components/framed-image";
 import { Planning } from "@/components/planning";
 import { Paragraphs, Section } from "@/components/section";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
@@ -22,11 +23,14 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
 }) {
   const { profile } = folio;
   const [picked, setPicked] = useState<string | null>(null);
+  const [image, setImage] = useState<"avatar" | "banner" | null>(null);
   const accent = picked ?? profile.accent;
   return (
     <EditorProvider enabled={editable}>
       <div {...accentProps(accent)} className="mx-auto max-w-6xl px-4 pt-4 pb-24 sm:px-6">
-        <Header profile={profile} school={folio.education[0]} seed={seed} picker={editable && <AccentPicker accent={accent} onChange={setPicked} />} />
+        <Header profile={profile} school={folio.education[0]} seed={seed} editPhoto={() => setImage("avatar")}
+          picker={editable && <AccentPicker accent={accent} onChange={setPicked} onBanner={() => setImage("banner")} />} />
+        {image && <ImageDialog kind={image} profile={profile} close={() => setImage(null)} />}
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
           <div className="grid content-start gap-10">
             <About profile={profile} />
@@ -52,7 +56,7 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
   );
 }
 
-function Header({ profile, school, seed, picker }: { profile: Profile; school?: Education; seed: string; picker: ReactNode }) {
+function Header({ profile, school, seed, picker, editPhoto }: { profile: Profile; school?: Education; seed: string; picker: ReactNode; editPhoto: () => void }) {
   const open = useEditor();
   const facts = [
     { icon: MapPin, text: profile.location },
@@ -61,15 +65,22 @@ function Header({ profile, school, seed, picker }: { profile: Profile; school?: 
 
   return (
     <header className="card relative">
-      <div className="h-32 overflow-hidden rounded-t-[calc(1rem-1px)] bg-accent text-on-accent sm:h-44"><Contours seed={seed} className="size-full" /></div>
+      <div className="h-32 overflow-hidden rounded-t-[calc(1rem-1px)] bg-accent text-on-accent sm:h-44">
+        {profile.banner_path ? <FramedImage path={profile.banner_path} frame={profile.banner_frame} alt="" /> : <Contours seed={seed} className="size-full" />}
+      </div>
       {picker}
       <div className="px-5 pb-6 sm:px-8">
         <div className="flex items-start justify-between gap-4">
-          <div className="-mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
+          <div className="relative -mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
             {profile.avatar_path
-              // eslint-disable-next-line @next/next/no-img-element -- private file behind a redirect
-              ? <img src={`/api/files/${profile.avatar_path}`} alt={profile.name} className="size-full object-cover" />
+              ? <FramedImage path={profile.avatar_path} frame={profile.avatar_frame} alt={profile.name} />
               : <span aria-hidden className="grid size-full place-items-center bg-accent/12">{initials(profile.name || "You").slice(0, 2)}</span>}
+            {open && (
+              <button type="button" onClick={editPhoto} aria-label="Change or reposition your photo" title="Change or reposition your photo"
+                className="absolute inset-0 grid place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100">
+                <Camera className="size-6" />
+              </button>
+            )}
           </div>
           {open && <button type="button" className="btn mt-4" onClick={() => open("profile", profile)}><Pencil className="size-4" />Edit profile</button>}
         </div>

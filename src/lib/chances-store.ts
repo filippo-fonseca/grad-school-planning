@@ -34,7 +34,7 @@ export async function loadChances(db: SupabaseClient): Promise<{ folio: Folio; c
 const versionOf = (facts: Snapshot) => createHash("sha256").update(JSON.stringify(Object.entries(facts).sort(([a], [b]) => a.localeCompare(b)))).digest("hex").slice(0, 12);
 
 const without = <T extends object>(row: T, ...keys: string[]) => Object.fromEntries(Object.entries(row).filter(([key]) => !keys.includes(key)));
-const tidy = <T extends object>(row: T) => without(row, "user_id", "created_at", "updated_at");
+const tidy = <T extends object>(row: T) => without(row, "user_id", "created_at", "updated_at", "position");
 
 function describeLatest({ latest, changes }: ProgramChances) {
   if (!latest) return null;
@@ -53,7 +53,7 @@ function contextFor(folio: Folio, chances: Chances, session: Pick<Session, "id" 
     trigger: session.trigger,
     auto_update: chances.autoUpdate,
     applicant: {
-      profile: without(tidy(profile), "accent", "avatar_path", "chances_auto_update"),
+      profile: without(tidy(profile), "accent", "avatar_path", "avatar_frame", "banner_path", "banner_frame", "github_repos", "chances_auto_update"),
       education: folio.education.map(tidy),
       publications: folio.publications.map(tidy),
       activities: folio.activities.map(tidy),
