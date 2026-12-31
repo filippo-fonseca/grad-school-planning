@@ -23,6 +23,7 @@ export const LAB_STATUS = [
   "researching", "contacted", "in_conversation", "applying", "submitted", "interview", "admitted", "declined",
 ] as const;
 export const LAB_PRIORITY = ["dream", "target", "likely"] as const;
+export const FUNDING = ["unknown", "funded", "advisor_funded", "fellowship_expected", "not_guaranteed", "self_funded"] as const;
 export const RECOMMENDER_STATUS = ["considering", "asked", "agreed", "submitted"] as const;
 
 const frame = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), zoom: z.number().min(1).max(4) }).nullable()
@@ -131,6 +132,9 @@ export const programInput = z.object({
   name: text(300).min(1, "Add the program's name").describe("Degree program, such as 'PhD in Bioengineering'. Renaming it renames it on its labs"),
   university: text(200).min(1, "Add the university"),
   url: url.describe("The program's admissions page"),
+  funding: z.enum(FUNDING).describe("How students there are paid, by the program's own account. funded: the university or department guarantees tuition and a stipend to everyone it admits. advisor_funded: it depends on the PI having grant money. fellowship_expected: students are expected to bring an outside fellowship or scholarship. If applying for one is only encouraged, pick what covers students without it and say so in funding_details. not_guaranteed: some students are paid and some aren't. self_funded: students pay. unknown: not checked, or not published"),
+  funding_details: text(2000).describe("The terms in two or three sentences: what is covered (tuition, stipend and amount, health insurance), for how many years, teaching duties, which fellowships are expected and who can hold them. Say which year the terms are for. If nothing is published, say what you checked"),
+  funding_url: url.describe("The official page that states the funding terms"),
   notes: text(5000).describe("What matters for applying here: rotations, how advisors are matched, requirements, contacts"),
 });
 
@@ -191,7 +195,11 @@ export type Folio = {
 /** Papers that aren't out yet. They get their own group on the page. */
 export const isInTheWorks = (status: Publication["status"]) => status === "in_progress" || status === "under_review" || status === "accepted";
 
-const LABELS: Record<string, string> = { in_progress: "Pre-Submission", under_review: "Under Review" };
+const LABELS: Record<string, string> = {
+  in_progress: "Pre-Submission", under_review: "Under Review",
+  unknown: "Funding unknown", funded: "Fully funded", advisor_funded: "Paid from PI's grants", fellowship_expected: "Outside fellowship expected",
+  not_guaranteed: "Funding not guaranteed", self_funded: "Self-funded",
+};
 
 /** "in_conversation" becomes "In conversation". */
 export const label = (value: string) => LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");

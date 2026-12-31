@@ -1,5 +1,5 @@
 import {
-  ACTIVITY_KIND, LAB_PRIORITY, LAB_STATUS, PUBLICATION_STATUS, RECOMMENDER_STATUS,
+  ACTIVITY_KIND, FUNDING, LAB_PRIORITY, LAB_STATUS, PUBLICATION_STATUS, RECOMMENDER_STATUS,
 } from "@/lib/schema";
 
 /** What each edit form shows, in order. Validation lives in schema.ts. */
@@ -122,11 +122,14 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
   },
   program: {
     noun: "program",
-    defaults: {},
+    defaults: { funding: "unknown" },
     fields: [
       { name: "university", label: "University", type: "school", required: true },
       { name: "name", label: "Program", required: true, placeholder: "PhD in Bioengineering" },
       { name: "url", label: "Admissions page", type: "url" },
+      { name: "funding", label: "Funding", type: "select", options: FUNDING, half: true, hint: "Who pays your tuition and stipend" },
+      { name: "funding_url", label: "Funding page", type: "url", half: true },
+      { name: "funding_details", label: "Funding details", type: "textarea", rows: 3, placeholder: "Tuition and a stipend for five years. You teach for two terms." },
       { name: "notes", label: "Notes", type: "textarea", rows: 4, hint: "Anything your agent should know, such as rotations or people you've met there" },
     ],
   },
