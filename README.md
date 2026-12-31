@@ -36,6 +36,7 @@ claude mcp add --transport http gradfolio https://your-site.example/api/mcp
 | `add_*`, `update_*` | Education, papers, activities, updates, labs, lab tasks and recommenders |
 | `add_paper_by_doi` | Imports a paper from its DOI |
 | `create_upload_url` | Uploads a PDF or photo |
+| `reorder_items` | Changes the order of a list |
 | `delete_item` | Deletes one item |
 
 ## Run it locally
