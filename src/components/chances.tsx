@@ -130,7 +130,7 @@ function LooseLabs({ labs }: { labs: Lab[] }) {
 /** One row per program: a bar for the range, a dot for the estimate, a tick for the program's usual rate. */
 function Overview({ programs }: { programs: ProgramChances[] }) {
   const top = programs.some((entry) => entry.latest!.high > 50) ? 100 : 50;
-  const ticks = [0, 1, 2, 3, 4].map((step) => (top / 4) * step);
+  const ticks = top === 100 ? [0, 25, 50, 75, 100] : [0, 10, 20, 30, 40, 50];
   const at = (percent: number) => `${(Math.min(percent, top) / top) * 100}%`;
   return (
     <section aria-labelledby="overview-title" className="card p-5 sm:p-6">
@@ -148,7 +148,7 @@ function Overview({ programs }: { programs: ProgramChances[] }) {
           return (
             <li key={program.id}>
               <a href={`#program-${program.id}`} title={`About ${likely}%, between ${low}% and ${high}%. The program admits ${worksheet.base_rate.percent}%.`}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-xl py-3 hover:bg-sunken sm:-mx-3 sm:grid-cols-[15rem_1fr_5.5rem] sm:px-3">
+                className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 rounded-xl py-3 hover:bg-sunken sm:-mx-3 sm:grid-cols-[19rem_1fr_5.5rem] sm:px-3">
                 <span className="flex min-w-0 items-center gap-3">
                   <SiteIcon domain={domainOf(program.url)} school={program.university} fallback={schoolMark} className="size-9" />
                   <span className="min-w-0"><span className="block truncate font-medium">{program.name}</span><span className="block truncate text-sm text-muted">{program.university}{labs.length > 1 && `, ${labs.length} labs`}</span></span>
@@ -165,8 +165,8 @@ function Overview({ programs }: { programs: ProgramChances[] }) {
           );
         })}
       </ul>
-      <div aria-hidden className="grid gap-x-5 text-xs text-muted sm:grid-cols-[15rem_1fr_5.5rem]">
-        <span className="relative h-4 sm:col-start-2">{ticks.map((tick) => <span key={tick} className="absolute -translate-x-1/2 tabular-nums first:translate-x-0 last:-translate-x-full" style={{ left: at(tick) }}>{Math.round(tick)}%</span>)}</span>
+      <div aria-hidden className="grid gap-x-5 text-xs text-muted sm:grid-cols-[19rem_1fr_5.5rem]">
+        <span className="relative h-4 sm:col-start-2">{ticks.map((tick) => <span key={tick} className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums first:translate-x-0 last:-translate-x-full" style={{ left: at(tick) }}>{tick}%</span>)}</span>
       </div>
     </section>
   );
@@ -188,7 +188,7 @@ function ProgramCard({ entry }: { entry: ProgramChances }) {
         </div>
         {outcome ? <Tag hue={outcome === "admitted" ? 150 : 25}>{outcome === "admitted" ? "Admitted" : "Declined"}</Tag>
           : latest ? (
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="font-display text-4xl leading-none font-semibold tabular-nums">{latest.likely}%</p>
               <p className="mt-1.5 text-sm text-muted tabular-nums">between {latest.low} and {latest.high}%</p>
             </div>
@@ -254,6 +254,9 @@ const points = (value: number) => {
   return `${value > 0 ? "+" : "−"}${size < 1 ? size.toFixed(1) : Math.round(size)}`;
 };
 
+// Phones get the bar on its own line under the name.
+const BAR = "relative h-4 max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2 max-sm:h-2.5";
+
 /** The path from the program's admission rate to the estimate, one factor at a time. */
 function AddsUp({ entry }: { entry: ProgramChances }) {
   const { worksheet, likely } = entry.latest!;
@@ -261,7 +264,7 @@ function AddsUp({ entry }: { entry: ProgramChances }) {
   const steps = breakdown(worksheet);
   const top = Math.max(base.percent, ...steps.map((step) => step.after), 1) * 1.05;
   const at = (percent: number) => `${(percent / top) * 100}%`;
-  const row = "grid grid-cols-[1rem_minmax(0,9rem)_1fr_4.5rem] items-center gap-3 py-2 text-[0.9375rem]";
+  const row = "grid grid-cols-[1rem_1fr_auto] items-center gap-x-3 gap-y-1.5 py-2 text-[0.9375rem] sm:grid-cols-[1rem_9rem_1fr_4.5rem]";
   return (
     <div>
       <h4 className="font-semibold">How it adds up</h4>
@@ -281,7 +284,7 @@ function AddsUp({ entry }: { entry: ProgramChances }) {
           );
         })}
       </ul>
-      <p className={`${row} border-t border-ink/30 font-semibold`}><span /><span>Estimate</span><span aria-hidden className="relative h-4"><span className="absolute inset-y-0 left-0 rounded-r bg-accent" style={{ width: at(Math.min(likely, top)) }} /></span><span className="text-right tabular-nums">{likely}%</span></p>
+      <p className={`${row} border-t border-ink/30 font-semibold`}><span /><span>Estimate</span><span aria-hidden className={BAR}><span className="absolute inset-y-0 left-0 rounded-r bg-accent" style={{ width: at(Math.min(likely, top)) }} /></span><span className="text-right tabular-nums">{likely}%</span></p>
     </div>
   );
 }
@@ -293,7 +296,7 @@ function Row({ name, value, quiet = false, detail, className, children }: { name
         <summary className={`${className} list-none hover:text-accent [&::-webkit-details-marker]:hidden`}>
           <ChevronRight className="size-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
           <span>{name}</span>
-          <span aria-hidden className="relative h-4">{children}</span>
+          <span aria-hidden className={BAR}>{children}</span>
           <span className={`text-right text-sm tabular-nums ${quiet ? "text-muted" : "font-medium"}`}>{value}</span>
         </summary>
         <p className="pb-3 pl-7 text-[0.9375rem] text-pretty">{detail}</p>
@@ -346,7 +349,7 @@ function NextSteps({ entry: { latest } }: { entry: ProgramChances }) {
           return (
             <li key={action} className="flex gap-3 text-[0.9375rem]">
               <Triangle className="mt-1.5 size-3 shrink-0 fill-accent text-accent" aria-hidden />
-              <span>{action}{better !== null && better > likely && <span className="block text-sm text-muted">If it lifts {FACTORS[factor].name.toLowerCase()} one level: about {better}%</span>}</span>
+              <span>{action}{better !== null && better > likely && <span className="block text-sm text-muted">If it lifts {FACTORS[factor].name[0].toLowerCase() + FACTORS[factor].name.slice(1)} one level: about {better}%</span>}</span>
             </li>
           );
         })}

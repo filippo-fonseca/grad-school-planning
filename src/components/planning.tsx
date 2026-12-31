@@ -193,7 +193,7 @@ function LabCard({ lab, today }: { lab: Lab; today: string }) {
 
       {lab.summary && <Paragraphs text={lab.summary} className="mt-4 text-[0.9375rem]" />}
       {lab.tags.length > 0 && <div className="mt-3"><Tags tags={lab.tags} /></div>}
-      {lab.pi_connection && <p className="mt-4 text-[0.9375rem]"><span className="font-medium">How you know the PI:</span> {lab.pi_connection}</p>}
+      {lab.pi_connection && !/^none\.?$/i.test(lab.pi_connection) && <p className="mt-4 text-[0.9375rem]"><span className="font-medium">How you know the PI:</span> {lab.pi_connection}</p>}
       {(lab.why_fit || lab.notes) && (
         <details className="mt-4 text-[0.9375rem]">
           <summary className="w-fit text-sm font-medium text-muted hover:text-ink">{lab.why_fit && lab.notes ? "Why it fits, and notes" : lab.why_fit ? "Why it fits" : "Notes"}</summary>
