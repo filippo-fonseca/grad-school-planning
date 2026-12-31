@@ -1,5 +1,9 @@
 import type { McpServer, ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { STEP_KINDS } from "@/lib/chances";
+import {
+  answerSuggestion, chancesNotice, estimateInput, finishInput, finishSession, logStep, readChances, readContext, saveEstimate, startInput, startSession, suggestInput, suggestPi,
+} from "@/lib/chances-store";
 import { daysBetween, isSettled } from "@/lib/dates";
 import { lookupDoi } from "@/lib/doi";
 import { PROMPTS } from "@/lib/prompts";
@@ -11,7 +15,12 @@ export const INSTRUCTIONS = `Gradfolio is the user's private researcher profile 
 Call get_folio first: it returns everything on the page, with the ids that updates need.
 Updates change only the fields you pass. Lists such as tags and interests are replaced whole, so include the entries to keep.
 Write in the user's own voice and never invent accomplishments, papers, people or dates. Check deadlines on the program's official site and leave them empty when unsure.
-Ask before deleting anything. To attach a PDF or photo, call create_upload_url, upload the file, then save the returned path.`;
+Ask before deleting anything. To attach a PDF or photo, call create_upload_url, upload the file, then save the returned path.
+
+Chances: the user can see estimated chances of admission for each program they're applying to. You do the research and the app does the math.
+- When the user asks about their chances, or asks you to calculate or redo them, call start_chances_session. It returns everything you need and a guide. Follow the guide, and never give a percentage of your own instead.
+- Always be on the lookout for changes that matter: papers, research positions, awards, GPA, recommenders, a lab's status, who they know, or the PIs and programs on their list. If the user mentions one, offer to save it. When a saved change puts the chances out of date, the answer to your edit has a "chances" field with the user's auto_update setting and what to do. get_folio has it too, so changes the user made on the website reach you as well.
+- If auto_update is true, finish your edits and then bring the chances up to date once, without being asked. If it's false, don't recalculate until the user asks. Only the user can change this setting, on the Chances page.`;
 
 const NOUNS: Record<ItemKind, { title: string; about: string }> = {
   education: { title: "school", about: "a school the user attends or attended, with degree and dates" },
@@ -19,6 +28,7 @@ const NOUNS: Record<ItemKind, { title: string; about: string }> = {
   activity: { title: "activity", about: "research experience, a job, a club, teaching, an award or a project" },
   update: { title: "update", about: "a dated post in the profile's feed" },
   lab: { title: "target lab", about: "a lab or program the user may apply to, with its PI, deadline and status" },
+  program: { title: "program", about: "a degree program the user is applying to. Labs join it by having the same university and program name, and a lab with a new program name creates it, so only add one by hand when it has no labs yet" },
   lab_task: { title: "lab task", about: "a checklist item under a target lab" },
   recommender: { title: "recommender", about: "someone who may write a recommendation letter" },
 };
@@ -45,6 +55,12 @@ async function answer(ctx: ServerContext, work: (db: ReturnType<typeof createTok
   }
 }
 
+/** Adds a note to the answer when an edit has put the chances out of date. The edit counts even if that check fails. */
+async function withNotice(db: ReturnType<typeof createTokenClient>, result: object) {
+  const chances = await chancesNotice(db).catch((error) => { console.error("Chances check failed", error); return undefined; });
+  return chances ? { ...result, chances } : result;
+}
+
 export function registerTools(server: McpServer) {
   for (const { id, title, about, text } of PROMPTS) {
     server.registerPrompt(id, { title, description: about }, () => ({ messages: [{ role: "user", content: { type: "text", text } }] }));
@@ -52,20 +68,21 @@ export function registerTools(server: McpServer) {
 
   server.registerTool("get_folio", {
     title: "Read the whole page",
-    description: "Everything the user has saved: profile, education, papers, activities, updates, target labs with their checklists, and recommenders.",
+    description: "Everything the user has saved: profile, education, papers, activities, updates, programs, target labs with their checklists, and recommenders.",
     inputSchema: z.object({}),
     annotations: { readOnlyHint: true },
   }, (_input, ctx) => answer(ctx, async (db) => {
     const folio = await loadFolio(db);
-    return {
+    return withNotice(db, {
       profile: strip(folio.profile),
       education: folio.education.map(strip),
       publications: folio.publications.map(strip),
       activities: folio.activities.map(strip),
       updates: folio.updates.map(strip),
+      programs: folio.programs.map(strip),
       labs: folio.labs.map((lab) => ({ ...strip(lab), tasks: lab.tasks.map(strip) })),
       recommenders: folio.recommenders.map(strip),
-    };
+    });
   }));
 
   server.registerTool("list_deadlines", {
@@ -89,9 +106,10 @@ export function registerTools(server: McpServer) {
   server.registerTool("update_profile", {
     title: "Edit the profile",
     description: "Change the name, headline, bio, interests, links or resume. Only the fields you pass change.",
-    inputSchema: profileInput.partial(),
+    // The user decides on automatic updates, so an agent can read that setting but not change it.
+    inputSchema: profileInput.omit({ chances_auto_update: true }).partial(),
     annotations: { idempotentHint: true, destructiveHint: true },
-  }, (input, ctx) => answer(ctx, async (db) => strip(await saveProfile(db, input))));
+  }, (input, ctx) => answer(ctx, async (db) => withNotice(db, strip(await saveProfile(db, input)))));
 
   for (const kind of Object.keys(ITEMS) as ItemKind[]) {
     const { schema, required } = ITEMS[kind];
@@ -104,7 +122,7 @@ export function registerTools(server: McpServer) {
       description: `Add ${about}. Required: ${required.join(", ")}.`,
       inputSchema: shape.required(mask),
       annotations: { destructiveHint: false },
-    }, (input, ctx) => answer(ctx, async (db) => strip(await createItem(db, kind, input))));
+    }, (input, ctx) => answer(ctx, async (db) => withNotice(db, strip(await createItem(db, kind, input)))));
 
     server.registerTool(`update_${kind}`, {
       title: `Edit a ${title}`,
@@ -113,16 +131,16 @@ export function registerTools(server: McpServer) {
       annotations: { idempotentHint: true, destructiveHint: true },
     }, (input, ctx) => answer(ctx, async (db) => {
       const { id, ...changes } = input as { id: string };
-      return strip(await updateItem(db, kind, id, changes));
+      return withNotice(db, strip(await updateItem(db, kind, id, changes)));
     }));
   }
 
   server.registerTool("delete_item", {
     title: "Delete an item",
-    description: "Permanently delete one item. Deleting a lab also deletes its tasks. Confirm with the user first.",
+    description: "Permanently delete one item. Deleting a lab also deletes its tasks. Deleting a program also deletes its estimates. Confirm with the user first.",
     inputSchema: z.object({ kind: z.enum(Object.keys(ITEMS) as [ItemKind, ...ItemKind[]]), id: z.uuid() }),
     annotations: { destructiveHint: true },
-  }, ({ kind, id }, ctx) => answer(ctx, async (db) => ({ deleted: strip(await deleteItem(db, kind, id)) })));
+  }, ({ kind, id }, ctx) => answer(ctx, async (db) => withNotice(db, { deleted: strip(await deleteItem(db, kind, id)) })));
 
   server.registerTool("add_paper_by_doi", {
     title: "Add a paper by DOI",
@@ -134,7 +152,7 @@ export function registerTools(server: McpServer) {
     const { publications } = await loadFolio(db);
     const existing = publications.find((item) => item.doi?.toLowerCase() === paper.doi.toLowerCase());
     if (existing) throw new UserError(`That paper is already on the page, with id ${existing.id}.`);
-    return strip(await createItem(db, "publication", paper));
+    return withNotice(db, strip(await createItem(db, "publication", paper)));
   }));
 
   server.registerTool("create_upload_url", {
@@ -152,4 +170,68 @@ export function registerTools(server: McpServer) {
     if (error) throw error;
     return { upload_url: data.signedUrl, method: "PUT", content_type: FILE_TYPES[type], path };
   }));
+
+  registerChancesTools(server);
+}
+
+function registerChancesTools(server: McpServer) {
+  server.registerTool("get_chances", {
+    title: "Read the chances",
+    description: "The user's programs with their latest estimated chances, what has changed since, PI suggestions, recent calculation sessions and the auto_update setting. To calculate, use start_chances_session.",
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true },
+  }, (_input, ctx) => answer(ctx, readChances));
+
+  server.registerTool("start_chances_session", {
+    title: "Start calculating chances",
+    description: "Always the first step when calculating or updating chances of admission. Opens a logged session and returns the guide to follow, everything about the applicant, and each program with its labs, gaps, earlier estimate and context_version. Stops any older unfinished session.",
+    inputSchema: startInput,
+    annotations: { destructiveHint: false },
+  }, (input, ctx) => answer(ctx, (db) => startSession(db, input)));
+
+  server.registerTool("get_chances_context", {
+    title: "Read the context again",
+    description: "The current applicant and program facts for an open session, with new context_versions. Call it after anything on the page changed during the session.",
+    inputSchema: z.strictObject({ session_id: z.uuid() }),
+    annotations: { readOnlyHint: true },
+  }, ({ session_id }, ctx) => answer(ctx, (db) => readContext(db, session_id)));
+
+  server.registerTool("log_chances_step", {
+    title: "Log a step",
+    description: "Add one entry to the session's log, which the user reads on the Chances page. Results are logged for you.",
+    inputSchema: z.strictObject({
+      session_id: z.uuid(),
+      kind: z.enum(STEP_KINDS).describe("research: what you looked up and found. question: what you asked the user. answer: what they said. decision: what they chose. change: what you changed on the page. note: anything else"),
+      text: z.string().trim().min(5).max(1000).describe("One or two plain sentences"),
+    }),
+    annotations: { destructiveHint: false },
+  }, ({ session_id, kind, text }, ctx) => answer(ctx, (db) => logStep(db, session_id, kind, text)));
+
+  server.registerTool("suggest_pi", {
+    title: "Suggest another PI",
+    description: "Suggest a PI in one of the session's programs who may suit the user better than the ones listed. It waits on the Chances page until the user answers. It doesn't change their list.",
+    inputSchema: suggestInput,
+    annotations: { destructiveHint: false },
+  }, (input, ctx) => answer(ctx, (db) => suggestPi(db, input)));
+
+  server.registerTool("answer_pi_suggestion", {
+    title: "Record the user's answer to a suggestion",
+    description: "Only after the user has decided. 'added' puts the PI on their list as a new lab under the same program. 'dismissed' keeps them from being suggested again.",
+    inputSchema: z.strictObject({ id: z.uuid(), decision: z.enum(["added", "dismissed"]), answer: z.string().trim().max(1000).optional().describe("What the user said, if they gave a reason") }),
+    annotations: { destructiveHint: false },
+  }, ({ id, decision, answer: said }, ctx) => answer(ctx, async (db) => withNotice(db, await answerSuggestion(db, id, decision, said))));
+
+  server.registerTool("save_chance_estimate", {
+    title: "Save one program's worksheet",
+    description: "Save the filled-in worksheet for one program. The app checks it, works out the percentage and range, and logs the result. If it's refused, nothing is saved and the answer lists what to fix. Saving again in the same session replaces it.",
+    inputSchema: estimateInput,
+    annotations: { idempotentHint: true, destructiveHint: false },
+  }, (input, ctx) => answer(ctx, (db) => saveEstimate(db, input)));
+
+  server.registerTool("finish_chances_session", {
+    title: "Finish the session",
+    description: "Close the session with a summary for the log. Every program in it needs a saved estimate, or a reason in skipped.",
+    inputSchema: finishInput,
+    annotations: { destructiveHint: false },
+  }, (input, ctx) => answer(ctx, (db) => finishSession(db, input)));
 }

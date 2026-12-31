@@ -108,6 +108,36 @@ Rules
 - Don't email or contact anyone.`,
   },
   {
+    id: "calculate-my-chances",
+    title: "Calculate my chances",
+    about: "Researches each program, looks for better PIs with you, and fills in your Chances page.",
+    text: `Work out my chances of getting into each program I'm applying to, and fill in my Chances page in Gradfolio.
+
+Use the Gradfolio tools. If you don't have them, stop and tell me to connect Gradfolio first: the address is in its Settings, under "Connect your AI agent". You need web access too. If you don't have it, say so and stop.
+
+1. Call start_chances_session with trigger "requested". It gives you my whole profile, my programs with their labs, what's missing, and a guide. Follow the guide from start to finish.
+2. Before you estimate, ask me in one short message about whatever is missing. Always ask who I know: PIs I've met, worked with or written to, and people my recommenders know. Save my answers to the page.
+3. For each program, look for PIs who might suit me better than the ones on my list. Show me the best ones and why, let me choose, and update my list. Then estimate with the final list.
+4. Rate me honestly against the people who usually apply there. I'd rather hear something hard now than after the decisions come out. Back every rating with something on my page, something I told you, or a page you opened.
+5. Log each step as you go, so I can follow what you did.
+
+Finish with my chances for each program as a range, what's driving them, and the one thing I could do in the next month that would help most.`,
+  },
+  {
+    id: "update-my-chances",
+    title: "Update my chances",
+    about: "Redoes only the programs that changes on your page have put out of date. Good to schedule.",
+    text: `Bring my Chances page in Gradfolio up to date.
+
+Use the Gradfolio tools. If you don't have them, stop and tell me to connect Gradfolio first. Call get_chances to see what's out of date and why.
+
+- If nothing is out of date, say so in one line and stop.
+- If auto_update is false and this is running on a schedule, change nothing. Just tell me what's out of date.
+- Otherwise call start_chances_session, with trigger "profile_changed" on a schedule or "requested" if I'm here, and follow its guide. Redo only the programs that are out of date. Keep earlier research that still holds, and check again whether each PI is taking students.
+
+Finish with a few lines: what changed on my page, how each estimate moved and why, and any PI suggestions waiting for my answer.`,
+  },
+  {
     id: "plan-my-applications",
     title: "Plan my applications",
     about: "Checks every deadline and turns it into a dated to-do list.",
@@ -188,7 +218,7 @@ Show me what you found as a short list. Then ask what I'm proudest of this month
 - Adjust my interests or "about" only if my direction really changed. Lists are replaced whole, so keep the entries that still apply.
 
 4. Look ahead
-Call list_deadlines with today's date where I am. Tell me what's due in the next 60 days, which tasks are late, and which recommenders I should follow up with.
+Call list_deadlines with today's date where I am. Tell me what's due in the next 60 days, which tasks are late, and which recommenders I should follow up with. If your edits put my chances out of date, do what the answer's "chances" field says.
 
 Finish with a summary of five lines at most: what you changed, what's next, and one suggestion.
 
