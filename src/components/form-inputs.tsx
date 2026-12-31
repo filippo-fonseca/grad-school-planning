@@ -95,8 +95,8 @@ const MAX_BYTES = 20 * 1024 * 1024;
 export const fileName = (path: string) => path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "");
 
 /** Uploads straight to private storage, then hands back the path to save. */
-export function FileInput({ id, kind, value, onChange, onBusy }: {
-  id: string; kind: "pdf" | "image"; value: string | null; onChange: (path: string | null) => void; onBusy: (busy: boolean) => void;
+export function FileInput({ id, kind, value, onChange, onBusy, preview = true }: {
+  id: string; kind: "pdf" | "image"; value: string | null; onChange: (path: string | null) => void; onBusy: (busy: boolean) => void; preview?: boolean;
 }) {
   const [status, setStatus] = useState<{ uploading?: boolean; error?: string }>({});
   const accept = kind === "pdf" ? "application/pdf" : "image/png,image/jpeg,image/webp";
@@ -128,13 +128,13 @@ export function FileInput({ id, kind, value, onChange, onBusy }: {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        {value && kind === "image" && (
+        {value && kind === "image" && preview && (
           // eslint-disable-next-line @next/next/no-img-element -- private file behind a redirect
           <img src={`/api/files/${value}`} alt="" className="size-12 rounded-full object-cover" />
         )}
         {value && kind === "pdf" && <span className="flex min-w-0 items-center gap-1.5 text-sm"><FileText className="size-4 shrink-0" /><span className="truncate">{fileName(value)}</span></span>}
         <label htmlFor={id} className="btn cursor-pointer focus-within:outline-2 focus-within:outline-accent">
-          {status.uploading ? "Uploading" : value ? "Replace" : kind === "pdf" ? "Choose a PDF" : "Choose a photo"}
+          {status.uploading ? "Uploading" : value ? "Replace" : kind === "pdf" ? "Choose a PDF" : preview ? "Choose a photo" : "Choose an image"}
           <input
             id={id} type="file" accept={accept} className="sr-only" disabled={status.uploading}
             onChange={(event) => {

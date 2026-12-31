@@ -1,13 +1,13 @@
 "use client";
 
-import { Check, Palette, Pipette } from "lucide-react";
+import { Check, ImageIcon, Palette, Pipette } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { saveProfileAction } from "@/lib/actions";
 import { SWATCHES } from "@/lib/accent";
 import { ACCENTS, label } from "@/lib/schema";
 
 /** Colors change on the page at once, and are saved after a short pause. */
-export function AccentPicker({ accent, onChange }: { accent: string; onChange: (accent: string) => void }) {
+export function AccentPicker({ accent, onChange, onBanner }: { accent: string; onChange: (accent: string) => void; onBanner: () => void }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -35,9 +35,10 @@ export function AccentPicker({ accent, onChange }: { accent: string; onChange: (
 
   return (
     <div ref={box} className="absolute top-3 right-3">
-      <button type="button" aria-expanded={open} aria-controls="accent-panel" onClick={() => setOpen(!open)} className="btn text-ink"><Palette className="size-4" />Color</button>
+      <button type="button" aria-expanded={open} aria-controls="accent-panel" onClick={() => setOpen(!open)} className="btn text-ink"><Palette className="size-4" />Customize</button>
       {open && (
         <div id="accent-panel" className="absolute right-0 z-10 mt-2 w-max rounded-xl border border-line bg-surface p-3 text-ink shadow-lg">
+          <p className="mb-2 text-sm font-medium">Page color</p>
           <div role="group" aria-label="Page color" className="flex gap-2">
             {ACCENTS.map((name) => (
               <button key={name} type="button" aria-label={label(name)} title={label(name)} aria-pressed={accent === name} onClick={() => pick(name)}
@@ -51,6 +52,7 @@ export function AccentPicker({ accent, onChange }: { accent: string; onChange: (
               <input type="color" aria-label="Any color" value={custom ? accent : SWATCHES[accent as keyof typeof SWATCHES]} onChange={(event) => pick(event.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
             </label>
           </div>
+          <button type="button" className="btn mt-3 w-full justify-center" onClick={() => { setOpen(false); onBanner(); }}><ImageIcon className="size-4" />Banner image</button>
           {error && <p role="alert" className="mt-2 max-w-60 text-sm text-danger">{error}</p>}
         </div>
       )}
