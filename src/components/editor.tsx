@@ -36,10 +36,11 @@ export function EditButton({ kind, item, name }: { kind: FormKind; item: object;
   );
 }
 
-export function AddButton({ kind, children }: { kind: FormKind; children: ReactNode }) {
+/** `start` fills in some fields of the new item. */
+export function AddButton({ kind, start, children }: { kind: FormKind; start?: object; children: ReactNode }) {
   const open = useEditor();
   if (!open) return null;
-  return <button type="button" className="btn" onClick={() => open(kind)}><Plus className="size-4" />{children}</button>;
+  return <button type="button" className="btn" onClick={() => open(kind, start)}><Plus className="size-4" />{children}</button>;
 }
 
 const localToday = () => {
@@ -98,7 +99,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
       className="m-auto max-h-[min(92dvh,56rem)] w-[min(42rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl bg-bg text-ink shadow-2xl open:flex open:flex-col"
     >
       <header className="flex items-center justify-between border-b border-line px-5 py-3">
-        <h2 id="edit-title" className="text-lg font-semibold">{item ? `Edit ${noun}` : `Add ${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`}</h2>
+        <h2 id="edit-title" className="text-lg font-semibold">{item?.id || kind === "profile" ? `Edit ${noun}` : `Add ${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`}</h2>
         <button type="button" aria-label="Close" onClick={requestClose} className="grid size-9 place-items-center rounded-lg text-muted hover:bg-sunken"><X className="size-5" /></button>
       </header>
 
@@ -109,7 +110,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
           submit(() => (kind === "profile" ? saveProfileAction(values) : saveItemAction(kind, item?.id ?? null, values)));
         }}
       >
-        {kind === "publication" && !item && <DoiImport onFound={set} />}
+        {kind === "publication" && !item?.id && <DoiImport onFound={set} />}
         {fields.map((field) => (
           <FieldRow key={field.name} field={field} value={values[field.name]} onChange={(value) => set({ [field.name]: value })} onFill={set}
             onBusy={(busy) => setUploads((count) => count + (busy ? 1 : -1))} />
@@ -129,7 +130,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            {item && kind !== "profile" && <button type="button" className="btn mr-auto text-danger" onClick={() => setConfirming("delete")}>Delete</button>}
+            {item?.id && kind !== "profile" && <button type="button" className="btn mr-auto text-danger" onClick={() => setConfirming("delete")}>Delete</button>}
             <button type="button" className="btn ml-auto" onClick={requestClose}>Cancel</button>
             <button type="submit" form="edit-form" className="btn btn-primary" disabled={pending || uploads > 0}>{pending ? "Saving" : "Save"}</button>
           </div>

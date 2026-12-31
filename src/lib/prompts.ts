@@ -24,7 +24,7 @@ Go through your memory of me, our past conversations, and any files, email, cale
 2. Fill in the page
 - Profile: name, location, when I plan to start grad school, links, and a headline of about ten words that says what I work on. A bio of two or three sentences. An "about" of three to five short paragraphs: the questions that interest me, how I got to them, what I've done so far, and what I want to do next. Six to twelve research interests, specific enough to match me with a lab ("soft robotics", not "engineering").
 - Education: each school with its full official name, degree and field, dates, and honors, GPA or key coursework if known.
-- Papers: use add_paper_by_doi whenever there's a DOI or arXiv number. Otherwise add the paper by hand with all authors in order and an honest status: in_progress, preprint, under_review, accepted or published. Tag the topics, and pin my one or two strongest.
+- Papers: use add_paper_by_doi whenever there's a DOI or arXiv number. Otherwise add the paper by hand with all authors in order and an honest status: in_progress for anything not submitted yet, then under_review, accepted, preprint or published. Include papers I'm still writing. Tag the topics, and pin my one or two strongest.
 - Activities: research positions first, then jobs, teaching, projects, awards, service and clubs. For each, two to four sentences on the problem, what I did myself, the methods or tools, and the result.
 - Updates: three to six dated milestones from the past year, one or two sentences each. Only use dates you're sure of.
 - Resume: if you have the PDF and can upload files, use create_upload_url and save the path in resume_path.

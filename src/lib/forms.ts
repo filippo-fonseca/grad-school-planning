@@ -62,7 +62,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "authors", label: "Authors", placeholder: "Ada Lovelace, Charles Babbage", hint: "Separate names with commas. Yours is highlighted on the page." },
       { name: "venue", label: "Journal or conference", placeholder: "Nature", half: true },
       { name: "year", label: "Year", type: "number", half: true },
-      { name: "status", label: "Status", type: "select", options: PUBLICATION_STATUS, half: true },
+      { name: "status", label: "Status", type: "select", options: PUBLICATION_STATUS, half: true, hint: "Papers that aren't out yet show under In the works" },
       { name: "doi", label: "DOI", half: true, placeholder: "10.1038/nature14539" },
       { name: "url", label: "Link to the paper", type: "url", half: true },
       { name: "code_url", label: "Link to code or data", type: "url", half: true },

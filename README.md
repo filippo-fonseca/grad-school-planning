@@ -11,7 +11,7 @@ One private page for undergrads applying to grad school. Your research, papers, 
 - **Profile:** bio, interests, a longer research description, photo, embedded resume, LinkedIn, GitHub, Google Scholar, ORCID.
 - **Education:** your schools, each with its logo. Search for a university and its logo and website are filled in, or type any other name.
 - **Your colors and emails:** choose any page color from the banner, and add your school and lab emails to your account. Any of them logs you in with the same password.
-- **Papers:** publisher icons, status, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
+- **Papers:** published ones and ones in the works (Pre-Submission, Under Review, Accepted), with publisher icons, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
 - **Experience and activities**, and a dated feed of **updates**.
 - **Planning:** a deadline timeline, a card per lab (PI, program, what they do, why it fits, status, checklist), recommendation letters, and a calendar file with reminders.
 - **Preview:** see the page the way a visitor would, with the planning half hidden.

@@ -16,7 +16,7 @@ const tags = (max: number) => z.array(z.string().trim().min(1).max(60)).max(max)
 const filePath = z.string().max(500).nullable();
 
 export const ACCENTS = ["evergreen", "cobalt", "plum", "rust", "ocean", "graphite"] as const;
-export const PUBLICATION_STATUS = ["published", "accepted", "under_review", "preprint", "in_progress"] as const;
+export const PUBLICATION_STATUS = ["in_progress", "under_review", "accepted", "preprint", "published"] as const;
 export const ACTIVITY_KIND = ["research", "extracurricular", "work", "teaching", "award", "project", "service"] as const;
 export const LAB_STATUS = [
   "researching", "contacted", "in_conversation", "applying", "submitted", "interview", "admitted", "declined",
@@ -64,7 +64,7 @@ export const publicationInput = z.object({
   authors: text(2000).describe("Comma-separated, in order"),
   venue: text(300).describe("Journal, conference or preprint server, such as 'Nature' or 'IEEE ICRA'"),
   year: z.number().int().min(1900).max(2100).nullable(),
-  status: z.enum(PUBLICATION_STATUS),
+  status: z.enum(PUBLICATION_STATUS).describe("in_progress shows as 'Pre-Submission': still being written or not yet submitted. For under_review, venue is where it was submitted"),
   abstract: text(10000),
   tags: tags(20),
   doi: z
@@ -160,5 +160,10 @@ export type Folio = {
   recommenders: Recommender[];
 };
 
-/** "in_progress" becomes "In progress". */
-export const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");
+/** Papers that aren't out yet. They get their own group on the page. */
+export const isInTheWorks = (status: Publication["status"]) => status === "in_progress" || status === "under_review" || status === "accepted";
+
+const LABELS: Record<string, string> = { in_progress: "Pre-Submission", under_review: "Under Review" };
+
+/** "in_conversation" becomes "In conversation". */
+export const label = (value: string) => LABELS[value] ?? value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");

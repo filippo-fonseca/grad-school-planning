@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowUpRight, Code2, Download, FileText, Pin } from "lucide-react";
-import { OptionPill } from "@/components/dropdown";
+import { StatusSelect } from "@/components/status-select";
 import { useState } from "react";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { formatDate, formatRange } from "@/lib/dates";
-import { label, type Activity, type Education, type Publication, type Update } from "@/lib/schema";
+import { isInTheWorks, label, PUBLICATION_STATUS, type Activity, type Education, type Publication, type Update } from "@/lib/schema";
 import { detectVenue, domainOf } from "@/lib/venues";
 
 export function PdfFrame({ path, title }: { path: string; title: string }) {
@@ -43,7 +43,7 @@ function Paper({ paper, owner }: { paper: Publication; owner: string }) {
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             {paper.venue && <span className="font-medium">{paper.venue}</span>}
             {paper.year && <span className="text-muted tabular-nums">{paper.year}</span>}
-            {paper.status !== "published" && <OptionPill value={paper.status} />}
+            {paper.status !== "published" && <StatusSelect kind="publication" id={paper.id} name={paper.title} status={paper.status} options={PUBLICATION_STATUS} />}
             {paper.pinned && <span className="pill"><Pin className="size-3" />Pinned</span>}
           </p>
         </div>
@@ -78,10 +78,27 @@ function Paper({ paper, owner }: { paper: Publication; owner: string }) {
 export function Papers({ papers, owner }: { papers: Publication[]; owner: string }) {
   const editable = useEditor();
   if (!papers.length && !editable) return null;
+  const groups = [
+    { name: "Published", list: papers.filter((paper) => !isInTheWorks(paper.status)) },
+    { name: "In the works", list: papers.filter((paper) => isInTheWorks(paper.status)) },
+  ].filter((group) => group.list.length);
   return (
-    <Section id="papers" title="Papers" action={<AddButton kind="publication">Add paper</AddButton>}>
-      {papers.length ? <ul className="grid gap-3">{papers.map((paper) => <Paper key={paper.id} paper={paper} owner={owner} />)}</ul>
-        : <Empty>Published, under review or still a draft: it all counts. Paste a DOI to fill in the details.</Empty>}
+    <Section id="papers" title="Papers" action={
+      <div className="flex gap-2">
+        <AddButton kind="publication" start={{ status: "in_progress" }}>Add draft</AddButton>
+        <AddButton kind="publication">Add paper</AddButton>
+      </div>
+    }>
+      {groups.length ? (
+        <div className="grid gap-6">
+          {groups.map(({ name, list }) => (
+            <div key={name}>
+              {(groups.length > 1 || name === "In the works") && <p className="mb-2 text-sm font-medium text-muted">{name}</p>}
+              <ul className="grid gap-3">{list.map((paper) => <Paper key={paper.id} paper={paper} owner={owner} />)}</ul>
+            </div>
+          ))}
+        </div>
+      ) : <Empty>Published, under review or still a draft: it all counts. Paste a DOI to fill in the details.</Empty>}
     </Section>
   );
 }
