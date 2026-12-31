@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useState, useSyncExternalStore, useTransition, type CSSProperties, type ReactNode } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { AddButton, EditButton, EditorProvider, useEditor } from "@/components/editor";
+import { OptionPill } from "@/components/dropdown";
 import { Empty, Paragraphs, Section } from "@/components/section";
 import { SiteIcon, schoolMark } from "@/components/site-icon";
 import { accentProps } from "@/lib/accent";
@@ -15,7 +16,7 @@ import {
   type Chances, type ProgramChances, type Session, type Step, type Suggestion,
 } from "@/lib/chances";
 import { PROMPTS } from "@/lib/prompts";
-import type { Lab } from "@/lib/schema";
+import type { Lab, Program } from "@/lib/schema";
 import { domainOf } from "@/lib/venues";
 
 const prompt = (id: string) => PROMPTS.find((entry) => entry.id === id)!.text;
@@ -195,6 +196,7 @@ function ProgramCard({ entry }: { entry: ProgramChances }) {
           ) : <Tag>Not calculated yet</Tag>}
         <EditButton kind="program" item={program} name={`${program.name} at ${program.university}`} />
       </div>
+      <Funding program={program} />
       {program.notes && <Paragraphs text={program.notes} className="mt-3 max-w-prose text-sm text-muted" />}
 
       {latest && !outcome && (
@@ -232,6 +234,22 @@ function ProgramCard({ entry }: { entry: ProgramChances }) {
         </div>
       )}
     </li>
+  );
+}
+
+/** Who pays. Hidden until someone has looked it up, except for the owner, who sees that it's missing. */
+function Funding({ program }: { program: Program }) {
+  const editable = Boolean(useEditor());
+  const { funding, funding_details: details, funding_url: url } = program;
+  if (funding === "unknown" && !details && !editable) return null;
+  return (
+    <div className="mt-4 max-w-prose text-[0.9375rem]">
+      <OptionPill value={funding} />
+      <p className="mt-1.5 text-pretty whitespace-pre-line">
+        {details || (funding === "unknown" ? <span className="text-muted">Your agent looks this up when it works out your chances. You can also add it yourself with the edit button.</span> : null)}
+        {url && <> <Outside href={url}>Funding page</Outside></>}
+      </p>
+    </div>
   );
 }
 
