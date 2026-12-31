@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { clusterByDate, countdown, daysBetween, formatRange, toIcs, urgency } from "@/lib/dates";
 import { fromCitation } from "@/lib/doi";
 import { labInput, publicationInput } from "@/lib/schema";
+import { pickRepos } from "@/lib/github-repos";
 import { mergeOrder, normalize } from "@/lib/store";
 import { safeNext } from "@/lib/safe-next";
 import { detectVenue } from "@/lib/venues";
@@ -51,6 +52,16 @@ describe("mergeOrder", () => {
     expect(mergeOrder(["a", "b", "c", "d"], ["d", "a"])).toEqual(["d", "b", "c", "a"]);
     expect(() => mergeOrder(["a", "b"], ["a", "x"])).toThrow("aren't in this list");
     expect(() => mergeOrder(["a", "b"], ["a", "a"])).toThrow("once");
+  });
+});
+
+describe("pickRepos", () => {
+  const repos = ["a", "Fork", "b", "c", "d"].map((name) => ({ name, html_url: "https://github.com", description: null, stargazers_count: 0, fork: name === "Fork" }));
+  const names = (selection: string[] | null) => pickRepos(repos, selection).map((repo) => repo.name);
+  it("shows the top three until the owner chooses", () => {
+    expect(names(null)).toEqual(["a", "b", "c"]);
+    expect(names([])).toEqual([]);
+    expect(names(["d", "deleted", "fork"])).toEqual(["d", "Fork"]);
   });
 });
 

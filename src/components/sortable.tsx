@@ -3,12 +3,14 @@
 import { GripVertical } from "lucide-react";
 import { useOptimistic, useRef, useState, useTransition, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { useEditor } from "@/components/editor";
-import { reorderAction } from "@/lib/actions";
+import { reorderAction, type Result } from "@/lib/actions";
 import type { ItemKind } from "@/lib/schema";
 
 type Drop = { id: string; after: boolean; sideways: boolean };
 type Props<T> = {
-  kind: ItemKind;
+  /** What the items are, or else how to save their order. */
+  kind?: ItemKind;
+  save?: (ids: string[]) => Promise<Result>;
   items: T[];
   name: (item: T) => string;
   /** Draws what goes inside each `<li>`, with the drag handle placed anywhere in it. */
@@ -24,7 +26,7 @@ const EDGE = 80;
 
 /** A list that can be reordered by dragging a handle, or with the arrow keys while the handle has focus. */
 export function Sortable<T extends { id: string }>({
-  kind, items, name, children, as: List = "ul", className, itemClassName = "", handleClassName = "absolute top-5 left-0 h-9 w-5",
+  kind, save = (ids) => reorderAction(kind!, ids), items, name, children, as: List = "ul", className, itemClassName = "", handleClassName = "absolute top-5 left-0 h-9 w-5",
 }: Props<T>) {
   const editable = Boolean(useEditor());
   const [order, setOrder] = useOptimistic<T[], string[]>(items, (current, ids) => current.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)));
@@ -44,7 +46,7 @@ export function Sortable<T extends { id: string }>({
     setAnnouncement(`${name(order[from])} is now ${to + 1} of ${ids.length}.`);
     start(async () => {
       setOrder(ids);
-      const result = await reorderAction(kind, ids).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Try again." }));
+      const result = await save(ids).catch(() => ({ ok: false as const, error: "Couldn't reach the server. Try again." }));
       setError(result.ok ? "" : result.error);
     });
   };

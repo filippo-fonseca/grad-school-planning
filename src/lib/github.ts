@@ -6,7 +6,7 @@ const user = z.object({
 });
 const repo = z.object({
   name: z.string(), html_url: z.url(), description: z.string().nullable(),
-  language: z.string().nullable(), stargazers_count: z.number(), fork: z.boolean(),
+  stargazers_count: z.number(), fork: z.boolean(),
 });
 
 export type GithubProfile = z.infer<typeof user> & { repos: z.infer<typeof repo>[] };
@@ -27,12 +27,10 @@ export async function loadGithub(username: string): Promise<GithubProfile | null
   };
   try {
     const [profile, repos] = await Promise.all([get(""), get("/repos?sort=pushed&per_page=100")]);
-    const top = z.array(repo).parse(repos)
-      .filter((item) => !item.fork)
+    const all = z.array(repo).parse(repos)
       // The API sorts by last push, so a stable sort keeps recent work first among ties.
-      .toSorted((a, b) => b.stargazers_count - a.stargazers_count)
-      .slice(0, 3);
-    return { ...user.parse(profile), repos: top };
+      .toSorted((a, b) => b.stargazers_count - a.stargazers_count);
+    return { ...user.parse(profile), repos: all };
   } catch {
     return null;
   }

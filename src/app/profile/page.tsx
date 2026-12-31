@@ -35,7 +35,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
       <main>
         <FolioPage
           folio={folio} seed={user.id} editable={!preview} showPlanning={!preview}
-          github={username && <Suspense><GithubCard username={username} /></Suspense>}
+          github={username && <Suspense><GithubCard username={username} selection={folio.profile.github_repos} /></Suspense>}
         />
       </main>
     </>
