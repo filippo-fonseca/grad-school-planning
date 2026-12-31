@@ -54,6 +54,10 @@ describe("programs", () => {
     await expect(createItem(db, "program", { name: "phd in robotics", university: "MIT" })).rejects.toThrow("already on your list");
     await deleteItem(db, "lab", lab.id);
     expect((await loadFolio(db)).programs).toEqual([]);
+    const funded = await createItem(db, "lab", { lab_name: "B", ...mit });
+    await updateItem(db, "program", String(funded.program_id), { funding: "advisor_funded" });
+    await deleteItem(db, "lab", funded.id);
+    expect((await loadFolio(db)).programs).toHaveLength(1);
   });
 });
 
@@ -63,6 +67,7 @@ describe("a calculation session", () => {
   beforeEach(async () => {
     db = await signUp();
     labId = (await createItem(db, "lab", { lab_name: "A", pi_name: "Dr. Ada Byron", ...mit })).id;
+    await updateItem(db, "program", (await loadFolio(db)).programs[0].id, { funding: "funded", funding_details: "Five years." });
   });
 
   it("goes from start to finish and keeps a log", async () => {
@@ -89,6 +94,20 @@ describe("a calculation session", () => {
     await createItem(db, "publication", { title: "Brand new paper" });
     await expect(saveEstimate(db, save)).rejects.toThrow("changed after you read them");
     const fresh = await readContext(db, session.session_id);
+    await saveEstimate(db, { ...save, context_version: fresh.programs[0].context_version });
+  });
+
+  it("won't estimate until funding has been looked up", async () => {
+    const program_id = (await loadFolio(db)).programs[0].id;
+    await expect(updateItem(db, "program", program_id, { funding: "free money" })).rejects.toThrow("funding");
+    await updateItem(db, "program", program_id, { funding: "unknown", funding_details: "" });
+    const session = await start(db);
+    const save = { ...sheet([labId]), session_id: session.session_id, program_id, context_version: session.programs[0].context_version };
+    await expect(saveEstimate(db, save)).rejects.toThrow("funding: not checked yet");
+    await updateItem(db, "program", program_id, { funding: "fellowship_expected", funding_url: "https://example.com/funding" });
+    await expect(saveEstimate(db, save)).rejects.toThrow("changed after you read them");
+    const fresh = await readContext(db, session.session_id);
+    expect(fresh.programs[0].gaps.join(" ")).toContain("expects an outside fellowship");
     await saveEstimate(db, { ...save, context_version: fresh.programs[0].context_version });
   });
 

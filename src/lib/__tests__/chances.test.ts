@@ -108,4 +108,19 @@ describe("changes", () => {
     expect(asks).toContain("Solberg");
     expect(asks).not.toContain("Achterberg");
   });
+  it("asks for funding until it's checked, and for a fellowship where one is expected", () => {
+    const asks = (funding: typeof program.funding, funding_details = "") => gaps(folio, { program: { ...program, funding, funding_details }, labs: [] }).join(" ");
+    expect(asks("unknown")).toContain("funded isn't saved");
+    expect(asks("unknown", "The site doesn't say.")).not.toContain("funded isn't saved");
+    expect(asks("fellowship_expected")).toContain("expects an outside fellowship");
+    expect(asks("funded")).not.toContain("fellowship. Ask which");
+    expect(worksheetProblems(good, folio, { ...program, funding: "unknown", funding_details: "" }).join(" ")).toContain("funding: not checked yet");
+  });
+  it("counts new funding terms as a change, but not their wording or a program that was never checked", () => {
+    const unchecked = snapshot(folio, { ...program, funding: "unknown" });
+    expect(unchecked["program:funding"]).toBeUndefined();
+    expect(changesSince(unchecked, before)).toEqual(["Added: Program funding"]);
+    expect(changesSince(before, snapshot(folio, { ...program, funding: "fellowship_expected" }))).toEqual(["Program funding: Fully funded to Outside fellowship expected"]);
+    expect(changesSince(before, snapshot(folio, { ...program, funding_details: "New wording" }))).toEqual([]);
+  });
 });

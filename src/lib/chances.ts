@@ -24,8 +24,8 @@ export const FACTORS = {
   letters: { name: "Letters", weight: 1.35, rate: "Who will write, and how well they know the user's research. +1: two or more research supervisors who agreed. +2: they are also known to this faculty. -1: mostly course instructors, or fewer writers than the program asks for." },
   advisor_fit: { name: "Fit with PIs", weight: 1.35, rate: "How closely the user's actual work matches what the listed PIs publish now. +1: one strong match. +2: several strong matches. -1: a stretch. -2: nobody there does this." },
   advisor_connection: { name: "Connection to a PI", weight: 1.5, rate: "Whether a PI who could advise the user knows them. 0: no contact, which is typical. +1: a real two-way conversation, or a close shared collaborator. +2: they worked together, or the PI has said they want the user to apply. An unanswered email is 0. -1: a PI discouraged them." },
-  capacity: { name: "Openings", weight: 1.25, rate: "Whether the listed PIs are taking students for this start term, with funding. +1: at least one says yes. -1: most say no. -2: none are taking students." },
-  application: { name: "Application", weight: 1.2, rate: "How ready and how tailored the application is for the time left. +1: strong drafts and requirements in hand, or an external fellowship. -1: a requirement is missing or time is short." },
+  capacity: { name: "Openings", weight: 1.25, rate: "Whether the listed PIs are taking students for this start term, with money to pay them where the program is advisor_funded. +1: at least one says yes. -1: most say no. -2: none are taking students." },
+  application: { name: "Application", weight: 1.2, rate: "How ready and how tailored the application is for the time left. +1: strong drafts and requirements in hand, or an outside fellowship already won. -1: a requirement is missing, time is short, or the program expects an outside fellowship and the user has no plan for one." },
 } as const;
 
 export type FactorId = keyof typeof FACTORS;
@@ -83,6 +83,7 @@ export function worksheetProblems(sheet: Worksheet, folio: Folio, program: Progr
   for (const id of assessed) if (!labs.some((lab) => lab.id === id)) problems.push(`advisors: no lab under this program has the id ${id}.`);
   if (new Set(assessed).size !== assessed.length) problems.push("advisors: list each lab once.");
 
+  if (program.funding === "unknown" && !program.funding_details) problems.push("funding: not checked yet. Save it with update_program (funding, funding_details, funding_url), then call get_chances_context. If nothing is published, leave funding as unknown and say in funding_details what you checked.");
   if (!labs.length) {
     for (const id of ["advisor_fit", "advisor_connection", "capacity"] as const) {
       if (factors[id].known) problems.push(`factors.${id}: this program has no labs yet, so set known to false, or add a lab first.`);
@@ -168,6 +169,8 @@ export function snapshot(folio: Folio, program: Program): Snapshot {
     "profile:notes": { name: "Private notes", print: fingerprint(profile.applicant_notes) },
     "program:notes": { name: "Program notes", print: fingerprint(program.notes) },
   };
+  // Left out until it's known, so estimates from before funding was tracked stay current.
+  if (program.funding !== "unknown") facts["program:funding"] = { name: "Program funding", state: label(program.funding), print: "" };
   for (const item of folio.publications) facts[`paper:${item.id}`] = { name: `Paper “${item.title}”`, state: label(item.status), print: fingerprint(item.venue, item.authors) };
   for (const item of folio.activities) facts[`activity:${item.id}`] = { name: [item.title, item.organization].filter(Boolean).join(", "), print: fingerprint(item.title, item.organization, item.kind, item.end_date) };
   for (const item of folio.education) facts[`education:${item.id}`] = { name: item.school, print: fingerprint(item.school, item.degree, item.details, item.end_date) };
@@ -259,6 +262,9 @@ export function gaps(folio: Folio, { program, labs }: Pick<ProgramChances, "prog
     recommenders.length < 3 && `Only ${recommenders.length} recommenders are saved, and most programs ask for three. Ask who else could write, and add them with add_recommender.`,
     !labs.length && `No PIs are listed for ${programName(program)}. Find candidates, ask the user which to add, and save them with add_lab using this exact university and program.`,
     ...labs.filter((lab) => !lab.pi_connection).map((lab) => `Not saved: whether the user knows ${lab.pi_name || `the PI of ${lab.lab_name}`}, or has a contact in common. Ask, and save it with update_lab (pi_connection), or 'None'.`),
+    program.funding === "unknown" && !program.funding_details && "How students are funded isn't saved. Look it up on the program's own pages, and save it with update_program (funding, funding_details, funding_url).",
+    program.funding === "fellowship_expected" && !/fellowship|scholarship|grfp|ndseg/i.test(profile.applicant_notes) && "This program expects an outside fellowship. Ask which ones the user holds or will apply for, and save it with update_profile (applicant_notes).",
+    ["not_guaranteed", "self_funded"].includes(program.funding) && !/fund|pay|afford|stipend|tuition/i.test(profile.applicant_notes) && "This program may not pay its students. Ask whether the user would still go without funding, and save it with update_profile (applicant_notes).",
     !profile.applicant_notes && "No private notes yet. Ask once if anything off the page matters here, such as fellowships, test scores or limits on funding or location. Save it with update_profile (applicant_notes).",
   ].filter((gap) => typeof gap === "string");
 }
@@ -273,6 +279,7 @@ Read all of the context, including lab notes, tasks and what the user answered b
 2. Research each program, on its own pages first
 - How many people apply and get in. Prefer the program's own figure, then the school's, then a careful third-party report. Forum posts aren't enough for a figure. If you find nothing, use kind "assumed" and explain.
 - How students are admitted: by a committee, by a PI, or into rotations. This decides how much one PI matters, so rate advisor_connection lower in a committee or rotation program.
+- How students are paid, from the program's own funding page: who pays, how much, for how many years, and whether an outside fellowship is expected. Save it with update_program before you estimate, then call get_chances_context. If the program expects a fellowship, find ones the user could apply for and their deadlines, and count that under application. If PIs pay from grants, whether they have money counts under capacity. Otherwise funding doesn't change the odds, so report it but don't rate it.
 - Each listed PI: still there, publishing now, taking students for the user's start term.
 
 3. Look for better PIs, before estimating
@@ -290,6 +297,6 @@ If a save is refused, fix what it lists. Don't bend the evidence to get it throu
 Call log_chances_step with short, plain entries the user can follow later: what you looked up and found, what you asked, what they answered, what they decided and what you changed on the page. Never log passwords or private details they didn't choose to save.
 
 6. Finish
-Call finish_chances_session with a summary. Then tell the user the estimates as ranges, what changed since last time and why, the PI suggestions still waiting, and the one step that would help most. Say plainly that these are rough estimates, not predictions.
+Call finish_chances_session with a summary. Then tell the user the estimates as ranges, what changed since last time and why, how each program is funded, the PI suggestions still waiting, and the one step that would help most. Say plainly that these are rough estimates, not predictions.
 
 If this session is an automatic update, only redo the programs listed, reuse earlier research that still holds, and don't interrupt the user with questions unless they are already talking with you.`;
