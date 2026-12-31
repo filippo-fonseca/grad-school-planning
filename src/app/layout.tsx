@@ -6,8 +6,10 @@ const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin", "latin
 const heading = Bricolage_Grotesque({ variable: "--font-heading", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://gradfolio.app"),
   title: { default: "Gradfolio: your grad school applications on one page", template: "%s | Gradfolio" },
   icons: "/icon.svg",
+  openGraph: { siteName: "Gradfolio", type: "website" },
   description: "A free, private page for your research, your target labs and every deadline.",
 };
 

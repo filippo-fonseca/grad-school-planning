@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { AccountMenu } from "@/components/account-menu";
@@ -6,6 +7,8 @@ import { FolioPage } from "@/components/folio";
 import { TopBar } from "@/components/top-bar";
 import { sampleFolio } from "@/lib/sample";
 import { getUser } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const POINTS = [
   { title: "Show what you've done", text: "Your papers, projects, activities and resume, laid out like a public profile. The layout is ready. You just fill it in." },
