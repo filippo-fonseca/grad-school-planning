@@ -2,15 +2,18 @@
 
 One private page for undergrads applying to grad school. Your research, papers, activities and resume sit on top, laid out like a public profile. Your target labs, deadlines and recommendation letters sit underneath.
 
+**Use it at [gradfolio.app](https://gradfolio.app)**, or [host your own](#host-your-own).
+
 ![Profile page with a contour banner, bio, research interests and papers](docs/profile.png)
 
 ![Planning section with a deadline timeline and lab cards](docs/planning.png)
 
 ## What's on the page
 
-- **Profile:** bio, interests, a longer research description, photo, embedded resume, LinkedIn, GitHub, Google Scholar, ORCID.
+- **Profile:** bio, interests, a longer research description, photo, embedded resume, LinkedIn, Google Scholar, ORCID, and the GitHub repos you choose.
 - **Education:** your schools, each with its logo. Search for a university and its logo and website are filled in, or type any other name.
-- **Your colors and emails:** choose any page color from the banner, and add your school and lab emails to your account. Any of them logs you in with the same password.
+- **Your look:** choose any page color, add a banner image, drag and zoom photos into place, and drag every list into the order you want.
+- **Your emails:** add your school and lab emails to your account. Any of them logs you in with the same password.
 - **Papers:** published ones and ones in the works (Pre-Submission, Under Review, Accepted), with publisher icons, topics, abstract, embedded PDF and download. Paste a DOI and the details fill in.
 - **Experience and activities**, and a dated feed of **updates**.
 - **Planning:** a deadline timeline, a card per lab (PI, program, what they do, why it fits, status, checklist), recommendation letters, and a calendar file with reminders.
@@ -20,7 +23,7 @@ Pages are private. There is no public link to anyone's profile.
 
 ## Let your AI agent edit it
 
-Every account has an MCP server at `/api/mcp`. Add that address to Claude, Claude Code or any MCP client that supports OAuth, log in, and approve it. The agent can then read and edit your page. It can't delete your account, and you can disconnect it in Settings.
+Every account has an MCP server at `/api/mcp`. Copy the full address from Settings and add it to Claude, Claude Code or any MCP client that supports OAuth, log in, and approve it. The agent can then read and edit your page. It can't delete your account, and you can disconnect it in Settings.
 
 ```sh
 claude mcp add --transport http gradfolio https://your-site.example/api/mcp

@@ -4,7 +4,9 @@ import { Pencil, Plus, X } from "lucide-react";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { SelectInput } from "@/components/dropdown";
 import { FileInput, SchoolInput, TagsInput } from "@/components/form-inputs";
+import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
 import { deleteItemAction, lookupDoiAction, saveItemAction, saveProfileAction } from "@/lib/actions";
+import { detectVenue, domainOf } from "@/lib/venues";
 import { FORMS, type Field, type FormKind } from "@/lib/forms";
 
 type Values = Record<string, unknown>;
@@ -48,7 +50,7 @@ const localToday = () => {
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 };
 
-const EMPTY: Partial<Record<NonNullable<Field["type"]>, unknown>> = { tags: [], checkbox: false, number: null, pdf: null, image: null };
+const EMPTY: Partial<Record<NonNullable<Field["type"]>, unknown>> = { tags: [], checkbox: false, number: null, pdf: null, image: null, logo: null };
 
 function initialValues({ kind, item }: Target): Values {
   const { fields, defaults } = FORMS[kind];
@@ -112,7 +114,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
       >
         {kind === "publication" && !item?.id && <DoiImport onFound={set} />}
         {fields.map((field) => (
-          <FieldRow key={field.name} field={field} value={values[field.name]} onChange={(value) => set({ [field.name]: value })} onFill={set}
+          <FieldRow key={field.name} field={field} value={values[field.name]} values={values} onChange={(value) => set({ [field.name]: value })} onFill={set}
             onBusy={(busy) => setUploads((count) => count + (busy ? 1 : -1))} />
         ))}
       </form>
@@ -140,7 +142,7 @@ function EditDialog({ target, close }: { target: Target; close: () => void }) {
   );
 }
 
-function FieldRow({ field, value, onChange, onFill, onBusy }: { field: Field; value: unknown; onChange: (value: unknown) => void; onFill: (values: Values) => void; onBusy: (busy: boolean) => void }) {
+function FieldRow({ field, value, values, onChange, onFill, onBusy }: { field: Field; value: unknown; values: Values; onChange: (value: unknown) => void; onFill: (values: Values) => void; onBusy: (busy: boolean) => void }) {
   const { name, type = "text", hint, half, required, placeholder } = field;
   const id = `field-${name}`;
   const width = half ? "col-span-2 sm:col-span-1" : "col-span-2";
@@ -167,6 +169,8 @@ function FieldRow({ field, value, onChange, onFill, onBusy }: { field: Field; va
         <TagsInput id={id} value={value as string[]} onChange={onChange} />
       ) : type === "pdf" || type === "image" ? (
         <FileInput id={id} kind={type} value={value as string | null} onChange={onChange} onBusy={onBusy} />
+      ) : type === "logo" ? (
+        <FileInput id={id} kind="image" value={value as string | null} onChange={onChange} onBusy={onBusy} preview={<ItemIcon values={values} />} revert="Use the default" />
       ) : type === "school" ? (
         <SchoolInput {...picker} required={required} placeholder={placeholder} value={value as string} onChange={(school, website) => {
           // A new school makes the old one's website wrong, even when the new one isn't known.
@@ -180,6 +184,17 @@ function FieldRow({ field, value, onChange, onFill, onBusy }: { field: Field; va
       )}
       {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
     </div>
+  );
+}
+
+/** The logo as the page will show it, following the form as it changes. */
+function ItemIcon({ values }: { values: Values }) {
+  const { logo_path, url, title, venue, doi } = values as Record<string, string | null>;
+  const publisher = "venue" in values ? detectVenue({ url, venue: venue ?? "", doi }) : null;
+  const school = values.school ?? values.university ?? values.organization;
+  return (
+    <SiteIcon path={logo_path} domain={publisher?.domain ?? domainOf(url)} school={school as string | undefined} color={publisher?.color}
+      fallback={publisher?.short ?? ("organization" in values || "venue" in values ? initials(String(school || venue || title || "")) : schoolMark)} className="size-12" />
   );
 }
 

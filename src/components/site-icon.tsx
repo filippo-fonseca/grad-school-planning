@@ -4,14 +4,16 @@ import { Landmark } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 /**
- * A site's favicon, or else the logo of the named school, or else the fallback.
+ * The uploaded image, or else the site's favicon, or else the logo of the named school, or else the fallback.
  * The server finds a school's website from its name.
  */
-export function SiteIcon({ domain, school, fallback, color, className = "size-11" }: {
-  domain?: string | null; school?: string; fallback: ReactNode; color?: string; className?: string;
+export function SiteIcon({ path, domain, school, fallback, color, className = "size-11" }: {
+  path?: unknown; domain?: string | null; school?: string; fallback: ReactNode; color?: string; className?: string;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
+  const custom = typeof path === "string" && path ? `/api/files/${path}` : null;
   const source = [
+    custom,
     domain && `/api/icon?domain=${encodeURIComponent(domain)}`,
     school?.trim() && `/api/icon?school=${encodeURIComponent(school.trim())}`,
   ].find((url) => url && !failed.includes(url));
@@ -24,9 +26,9 @@ export function SiteIcon({ domain, school, fallback, color, className = "size-11
       style={source ? { background: "#fff" } : color ? { background: color, color: "#fff", borderColor: "transparent" } : { background: "var(--sunken)" }}
     >
       {source ? (
-        // eslint-disable-next-line @next/next/no-img-element -- tiny icons from our own proxy
+        // eslint-disable-next-line @next/next/no-img-element -- tiny icons from our own proxy, or a private file
         <img
-          key={source} src={source} alt="" className="size-2/3 object-contain" onError={fail}
+          key={source} src={source} alt="" className={`object-contain ${source === custom ? "size-full" : "size-2/3"}`} onError={fail}
           // An icon that failed before hydration never fires onError.
           ref={(image) => { if (image?.complete && image.naturalWidth === 0) fail(); }}
         />

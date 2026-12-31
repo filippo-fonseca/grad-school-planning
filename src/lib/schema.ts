@@ -14,6 +14,7 @@ const date = z.union([z.literal(""), z.iso.date("Enter a date as YYYY-MM-DD")]).
 const email = z.union([z.literal(""), z.email("Enter a valid email address")]).nullable();
 const tags = (max: number) => z.array(z.string().trim().min(1).max(60)).max(max);
 const filePath = z.string().max(500).nullable();
+const logoPath = filePath.describe("Custom image shown in place of the automatic logo, as a path returned by create_upload_url. Null goes back to the automatic one");
 
 export const ACCENTS = ["evergreen", "cobalt", "plum", "rust", "ocean", "graphite"] as const;
 export const PUBLICATION_STATUS = ["in_progress", "under_review", "accepted", "preprint", "published"] as const;
@@ -23,6 +24,10 @@ export const LAB_STATUS = [
 ] as const;
 export const LAB_PRIORITY = ["dream", "target", "likely"] as const;
 export const RECOMMENDER_STATUS = ["considering", "asked", "agreed", "submitted"] as const;
+
+const frame = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100), zoom: z.number().min(1).max(4) }).nullable()
+  .describe("How the image sits in its frame. x and y are percentages, where 50 is centered and y 0 shows the top; zoom goes from 1 to 4. Null centers it");
+export type Frame = NonNullable<z.infer<typeof frame>>;
 
 export const profileInput = z.object({
   name: text(120).describe("Full name"),
@@ -43,10 +48,15 @@ export const profileInput = z.object({
   github_username: z
     .union([z.literal(""), z.string().trim().regex(/^[A-Za-z0-9-]{1,39}$/, "Enter just the username, such as octocat")])
     .nullable(),
+  github_repos: z.array(z.string().trim().regex(/^[\w.-]{1,100}$/, "Enter just the repo's name")).max(30, "You can show up to 30 repos").nullable()
+    .describe("Names of the user's own public GitHub repos to show, in order. An empty list shows none, and null shows the most starred"),
   orcid: z
     .union([z.literal(""), z.string().trim().regex(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/, "Enter an ORCID iD such as 0000-0002-1825-0097")])
     .nullable(),
   avatar_path: filePath.describe("Photo, as a path returned by create_upload_url"),
+  avatar_frame: frame,
+  banner_path: filePath.describe("Wide image across the top of the page, as a path returned by create_upload_url. Null shows a pattern in the page's color"),
+  banner_frame: frame,
   resume_path: filePath.describe("Resume PDF, as a path returned by create_upload_url"),
 });
 
@@ -57,6 +67,7 @@ export const educationInput = z.object({
   end_date: date.describe("Graduation date, or the expected one"),
   details: text(3000).describe("Honors, GPA, thesis or relevant coursework"),
   url: url.describe("School website. Only needed when the logo isn't found from the name"),
+  logo_path: logoPath,
 });
 
 export const publicationInput = z.object({
@@ -73,6 +84,7 @@ export const publicationInput = z.object({
   url: url.describe("Link to the paper"),
   code_url: url.describe("Link to code or data"),
   pdf_path: filePath.describe("PDF, as a path returned by create_upload_url"),
+  logo_path: logoPath,
   pinned: z.boolean().describe("Pinned papers come first"),
 });
 
@@ -85,6 +97,7 @@ export const activityInput = z.object({
   tags: tags(20),
   start_date: date,
   end_date: date.describe("Leave empty if ongoing"),
+  logo_path: logoPath,
 });
 
 export const updateInput = z.object({
@@ -108,6 +121,7 @@ export const labInput = z.object({
   priority: z.enum(LAB_PRIORITY),
   deadline: date.describe("Application deadline. Check it on the program's own site"),
   application_url: url,
+  logo_path: logoPath,
 });
 
 export const labTaskInput = z.object({
