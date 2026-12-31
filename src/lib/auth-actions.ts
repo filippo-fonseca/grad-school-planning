@@ -42,7 +42,8 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const { data, error } = await supabase.auth.signUp({
     email, password, options: { data: { full_name: name }, emailRedirectTo: await callbackUrl(next) },
   });
-  if (error?.code === "user_already_exists") return { error: "That email already has an account. Log in instead." };
+  // With email confirmation on, Supabase reports a repeat sign-up as a user with no identities and sends nothing.
+  if (error?.code === "user_already_exists" || data.user?.identities?.length === 0) return { error: "That email already has an account. Log in instead." };
   if (error?.code === "weak_password") return { error: "That password is too easy to guess. Try a longer one." };
   if (error?.status === 429) return { error: "Too many sign-ups right now. Try again in a few minutes." };
   if (error) return { error: "Couldn't create the account. Try again." };
