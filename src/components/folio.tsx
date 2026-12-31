@@ -44,7 +44,8 @@ export function FolioPage({ folio, seed, editable, showPlanning, github }: {
               </Section>
             )}
           </div>
-          <aside className="grid content-start gap-4 max-lg:row-start-1 lg:sticky lg:top-20 lg:self-start">
+          {/* The top margin lines the first card up with the one beside it, below its heading. */}
+          <aside className="grid content-start gap-4 max-lg:row-start-1 lg:sticky lg:mt-12 lg:top-20 lg:self-start">
             <Links profile={profile} />
             {github}
             <Contents folio={folio} showPlanning={showPlanning} />
@@ -69,25 +70,27 @@ function Header({ profile, school, seed, picker, editPhoto }: { profile: Profile
         {profile.banner_path ? <FramedImage path={profile.banner_path} frame={profile.banner_frame} alt="" /> : <Contours seed={seed} className="size-full" />}
       </div>
       {picker}
-      <div className="px-5 pb-6 sm:px-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="relative -mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
-            {profile.avatar_path
-              ? <FramedImage path={profile.avatar_path} frame={profile.avatar_frame} alt={profile.name} />
-              : <span aria-hidden className="grid size-full place-items-center bg-accent/12">{initials(profile.name || "You").slice(0, 2)}</span>}
-            {open && (
-              <button type="button" onClick={editPhoto} aria-label="Change or reposition your photo" title="Change or reposition your photo"
-                className="absolute inset-0 grid place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100">
-                <Camera className="size-6" />
-              </button>
-            )}
-          </div>
-          {open && <button type="button" className="btn mt-4" onClick={() => open("profile", profile)}><Pencil className="size-4" />Edit profile</button>}
+      <div className="px-5 pb-6 text-center">
+        {open && (
+          <button type="button" className="btn absolute top-35 right-3 max-sm:px-2.5 sm:top-47" onClick={() => open("profile", profile)}>
+            <Pencil className="size-4" /><span className="max-sm:sr-only">Edit profile</span>
+          </button>
+        )}
+        <div className="relative mx-auto -mt-12 grid size-24 place-items-center overflow-hidden rounded-full bg-surface font-display text-3xl font-semibold text-accent ring-4 ring-surface sm:-mt-14 sm:size-28">
+          {profile.avatar_path
+            ? <FramedImage path={profile.avatar_path} frame={profile.avatar_frame} alt={profile.name} />
+            : <span aria-hidden className="grid size-full place-items-center bg-accent/12">{initials(profile.name || "You").slice(0, 2)}</span>}
+          {open && (
+            <button type="button" onClick={editPhoto} aria-label="Change or reposition your photo" title="Change or reposition your photo"
+              className="absolute inset-0 grid place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity hover:opacity-100 focus-visible:opacity-100">
+              <Camera className="size-6" />
+            </button>
+          )}
         </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">{profile.name || "Your name"}</h1>
         {(profile.headline || open) && <p className={`mt-1 text-lg text-pretty ${profile.headline ? "" : "text-muted"}`}>{profile.headline || "Add a headline: what are you working on?"}</p>}
         {(school || facts.length > 0) && (
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
+          <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted">
             {school && (
               <li className="flex items-center gap-1.5">
                 <SiteIcon path={school.logo_path} domain={domainOf(school.url)} school={school.school} fallback={schoolMark} className="size-5" />
@@ -113,7 +116,7 @@ function About({ profile }: { profile: Profile }) {
           Introduce yourself: a short bio, your research interests, and the longer story behind them.
         </button>
       ) : (
-        <div className="card p-5 sm:p-6">
+        <div className="card p-5">
           {profile.bio && <Paragraphs text={profile.bio} className="max-w-prose text-lg" />}
           {profile.interests.length > 0 && (
             <ul aria-label="Research interests" className="mt-4 flex flex-wrap gap-2 first:mt-0">
