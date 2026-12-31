@@ -36,7 +36,7 @@ function Paper({ paper, owner, handle }: { paper: Publication; owner: string; ha
     <>
       {handle}
       <div className="flex gap-4">
-        <SiteIcon domain={domain} fallback={venue?.short ?? initials(paper.venue || paper.title)} color={venue?.color} />
+        <SiteIcon path={paper.logo_path} domain={domain} fallback={venue?.short ?? initials(paper.venue || paper.title)} color={venue?.color} />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-snug font-semibold wrap-anywhere">
             {link ? <a href={link} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline hover:underline-offset-4">{paper.title}</a> : paper.title}
@@ -124,7 +124,7 @@ export function Schools({ education }: { education: Education[] }) {
           {(entry, handle) => (
             <>
               {handle}
-              <SiteIcon domain={domainOf(entry.url)} school={entry.school} fallback={schoolMark} className="size-14" />
+              <SiteIcon path={entry.logo_path} domain={domainOf(entry.url)} school={entry.school} fallback={schoolMark} className="size-14" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3 className="text-lg font-semibold wrap-anywhere">{entry.school}</h3>
@@ -152,7 +152,7 @@ export function Activities({ activities }: { activities: Activity[] }) {
           {(activity, handle) => (
             <>
               {handle}
-              <SiteIcon domain={domainOf(activity.url)} school={activity.organization} fallback={initials(activity.organization || activity.title)} />
+              <SiteIcon path={activity.logo_path} domain={domainOf(activity.url)} school={activity.organization} fallback={initials(activity.organization || activity.title)} />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3 className="font-semibold wrap-anywhere">

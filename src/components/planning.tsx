@@ -86,7 +86,7 @@ function ClusterLabel({ labs, today }: { labs: DatedLab[]; today: string }) {
   return (
     <div className="w-32 text-sm leading-snug">
       <div className="mb-1.5 flex -space-x-2">
-        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name).slice(0, 2)} className="size-8 ring-2 ring-surface" />)}
+        {labs.slice(0, 4).map((lab) => <SiteIcon key={lab.id} path={lab.logo_path} domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name).slice(0, 2)} className="size-8 ring-2 ring-surface" />)}
       </div>
       <p className="truncate font-medium" title={labs.map((lab) => lab.lab_name).join(", ")}>{labs.length === 1 ? labs[0].lab_name : `${labs.length} labs`}</p>
       <p className="text-muted">{formatDate(labs[0].deadline, short)}{lastDeadline !== labs[0].deadline && ` to ${formatDate(lastDeadline, short)}`}</p>
@@ -161,7 +161,7 @@ function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: Reac
     <>
       {handle}
       <div className="flex gap-4">
-        <SiteIcon domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name)} className="size-12" />
+        <SiteIcon path={lab.logo_path} domain={domainOf(lab.url)} school={lab.university} fallback={lab.university ? schoolMark : initials(lab.lab_name)} className="size-12" />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg leading-snug font-semibold wrap-anywhere">
             {lab.url ? <a href={lab.url} target="_blank" rel="noreferrer" className="hover:text-accent hover:underline hover:underline-offset-4">{lab.lab_name}</a> : lab.lab_name}
@@ -174,7 +174,7 @@ function LabCard({ lab, today, handle }: { lab: Lab; today: string; handle: Reac
           )}
           {lab.university && (
             <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-              {lab.url && <SiteIcon school={lab.university} fallback={schoolMark} className="size-5" />}
+              {(lab.url || lab.logo_path) && <SiteIcon school={lab.university} fallback={schoolMark} className="size-5" />}
               <span className="truncate" title={lab.university}>{lab.university}</span>
             </p>
           )}

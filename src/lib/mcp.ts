@@ -165,7 +165,7 @@ export function registerTools(server: McpServer) {
 
   server.registerTool("create_upload_url", {
     title: "Get an upload link",
-    description: "Get a one-time link for uploading a file of up to 20 MB. PUT the file to upload_url with the given Content-Type, then save path in resume_path, avatar_path, banner_path, a paper's pdf_path or a recommender's photo_path.",
+    description: "Get a one-time link for uploading a file of up to 20 MB. PUT the file to upload_url with the given Content-Type, then save path in resume_path, avatar_path, banner_path, a paper's pdf_path, a recommender's photo_path, or the logo_path of a school, paper, activity or lab.",
     inputSchema: z.object({
       filename: z.string().min(1).max(200),
       type: z.enum(["pdf", "png", "jpg", "webp"]),
