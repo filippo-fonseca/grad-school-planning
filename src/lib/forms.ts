@@ -124,6 +124,8 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "role", label: "Title and institution" },
       { name: "relationship", label: "How they know your work", type: "textarea", rows: 2 },
       { name: "status", label: "Status", type: "select", options: RECOMMENDER_STATUS },
+      { name: "photo_path", label: "Photo (optional)", type: "image", half: true },
+      { name: "photo_url", label: "Or a link to a photo", type: "url", half: true, hint: "The address of the image itself, not of their page" },
     ],
   },
 };

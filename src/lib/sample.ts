@@ -48,8 +48,8 @@ export function sampleFolio(today: Date): Folio {
       { ...lab, id: "l4", lab_name: "Bioelastic Materials Group", pi_name: "Dr. Henrik Solberg", university: "Halden Institute of Technology", program: "PhD in Materials Science", summary: "Elastomers that match the stiffness of living tissue.", tags: ["Materials"], status: "contacted", priority: "likely", deadline: inDays(76) },
     ],
     recommenders: [
-      { id: "r1", name: "Dr. Ines Marchetti", role: "Associate Professor, Northfield University", email: null, relationship: "Research advisor for two years", status: "agreed" },
-      { id: "r2", name: "Dr. Paul Abara", role: "Senior Lecturer, Northfield University", email: null, relationship: "Taught two of my courses, and I tutored for him", status: "asked" },
+      { id: "r1", name: "Dr. Ines Marchetti", role: "Associate Professor, Northfield University", email: null, relationship: "Research advisor for two years", status: "agreed", photo_path: null, photo_url: null },
+      { id: "r2", name: "Dr. Paul Abara", role: "Senior Lecturer, Northfield University", email: null, relationship: "Taught two of my courses, and I tutored for him", status: "asked", photo_path: null, photo_url: null },
     ],
   };
 }

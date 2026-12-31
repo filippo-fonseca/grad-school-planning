@@ -123,6 +123,8 @@ export const recommenderInput = z.object({
   email,
   relationship: text(1000).describe("How they know the user's work"),
   status: z.enum(RECOMMENDER_STATUS),
+  photo_path: filePath.describe("Photo, as a path returned by create_upload_url"),
+  photo_url: url.describe("Link straight to an image, used when no photo is uploaded"),
 });
 
 /** Each kind of item: its table, its schema, and the fields needed to create one. */

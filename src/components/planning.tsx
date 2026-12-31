@@ -3,6 +3,7 @@
 import { ArrowUpRight, CalendarPlus, Lock, Mail, X } from "lucide-react";
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { OptionPill, SelectInput } from "@/components/dropdown";
+import { Avatar } from "@/components/avatar";
 import { AddButton, EditButton, useEditor } from "@/components/editor";
 import { Empty, Paragraphs, Section, Tags } from "@/components/section";
 import { SiteIcon, initials, schoolMark } from "@/components/site-icon";
@@ -266,7 +267,8 @@ export function Planning({ labs, recommenders }: { labs: Lab[]; recommenders: Re
               <ul className="card divide-y divide-line">
                 {recommenders.map((person) => (
                   <li key={person.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
-                    <div className="min-w-48 flex-1">
+                    <Avatar name={person.name} path={person.photo_path} url={person.photo_url} />
+                    <div className="min-w-40 flex-1">
                       <h3 className="font-semibold">{person.name}</h3>
                       <p className="text-sm text-muted">{person.role}</p>
                       {person.relationship && <p className="mt-1 max-w-prose text-[0.9375rem]">{person.relationship}</p>}
