@@ -48,6 +48,8 @@ export const profileInput = z.object({
     .nullable(),
   avatar_path: filePath.describe("Photo, as a path returned by create_upload_url"),
   resume_path: filePath.describe("Resume PDF, as a path returned by create_upload_url"),
+  applicant_notes: text(5000).describe("Private notes for estimating chances, never shown on the page: fellowships, test scores, limits on funding or location, anything else that matters. Only what the user chose to share"),
+  chances_auto_update: z.boolean().describe("Whether agents keep the chances up to date on their own. Only the user changes this, in the app"),
 });
 
 export const educationInput = z.object({
@@ -97,6 +99,7 @@ export const labInput = z.object({
   lab_name: text(300).min(1, "Add the lab's name"),
   pi_name: text(200).describe("Principal investigator"),
   pi_email: email,
+  pi_connection: text(2000).describe("How the user knows this PI: met at a conference, worked together, a shared collaborator, emails exchanged. Write 'None' once the user confirms there is no connection"),
   university: text(200),
   program: text(300).describe("Degree program to apply to, such as 'PhD in Bioengineering'"),
   url: url.describe("Lab website. Its domain also provides the logo"),
@@ -108,6 +111,13 @@ export const labInput = z.object({
   priority: z.enum(LAB_PRIORITY),
   deadline: date.describe("Application deadline. Check it on the program's own site"),
   application_url: url,
+});
+
+export const programInput = z.object({
+  name: text(300).min(1, "Add the program's name").describe("Degree program, such as 'PhD in Bioengineering'. Renaming it renames it on its labs"),
+  university: text(200).min(1, "Add the university"),
+  url: url.describe("The program's admissions page"),
+  notes: text(5000).describe("What matters for applying here: rotations, how advisors are matched, requirements, contacts"),
 });
 
 export const labTaskInput = z.object({
@@ -134,6 +144,7 @@ export const ITEMS = {
   activity: { table: "activities", schema: activityInput, required: ["title"] },
   update: { table: "updates", schema: updateInput, required: ["body"] },
   lab: { table: "labs", schema: labInput, required: ["lab_name"] },
+  program: { table: "programs", schema: programInput, required: ["name", "university"] },
   lab_task: { table: "lab_tasks", schema: labTaskInput, required: ["lab_id", "title"] },
   recommender: { table: "recommenders", schema: recommenderInput, required: ["name"] },
 } as const;
@@ -147,7 +158,9 @@ export type Publication = Row<typeof publicationInput>;
 export type Activity = Row<typeof activityInput>;
 export type Update = Row<typeof updateInput>;
 export type LabTask = Row<typeof labTaskInput>;
-export type Lab = Row<typeof labInput> & { tasks: LabTask[] };
+export type Program = Row<typeof programInput>;
+/** The database finds or creates the program from the lab's university and program name. */
+export type Lab = Row<typeof labInput> & { program_id: string | null; tasks: LabTask[] };
 export type Recommender = Row<typeof recommenderInput>;
 
 export type Folio = {
@@ -156,6 +169,7 @@ export type Folio = {
   publications: Publication[];
   activities: Activity[];
   updates: Update[];
+  programs: Program[];
   labs: Lab[];
   recommenders: Recommender[];
 };

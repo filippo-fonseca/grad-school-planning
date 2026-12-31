@@ -18,7 +18,7 @@ export type Field = {
   fills?: string;
 };
 
-export type FormKind = "profile" | "education" | "publication" | "activity" | "update" | "lab" | "recommender";
+export type FormKind = "profile" | "education" | "publication" | "activity" | "update" | "lab" | "program" | "recommender";
 
 export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: Record<string, unknown> }> = {
   profile: {
@@ -104,7 +104,8 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "pi_name", label: "Principal investigator", half: true },
       { name: "pi_email", label: "PI email", type: "email", half: true },
       { name: "university", label: "University", type: "school", half: true },
-      { name: "program", label: "Program", half: true, placeholder: "PhD in Bioengineering" },
+      { name: "program", label: "Program", half: true, placeholder: "PhD in Bioengineering", hint: "Labs with the same program share one entry in Chances" },
+      { name: "pi_connection", label: "How you know the PI", type: "textarea", rows: 2, placeholder: "Met at a conference in October, and my advisor was their postdoc" },
       { name: "summary", label: "What they do", type: "textarea", rows: 2, hint: "A sentence or two" },
       { name: "why_fit", label: "Why it fits you", type: "textarea", rows: 3 },
       { name: "deadline", label: "Application deadline", type: "date", half: true },
@@ -113,6 +114,16 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "priority", label: "Priority", type: "select", options: LAB_PRIORITY, half: true },
       { name: "tags", label: "Topics", type: "tags" },
       { name: "notes", label: "Notes", type: "textarea", rows: 4 },
+    ],
+  },
+  program: {
+    noun: "program",
+    defaults: {},
+    fields: [
+      { name: "university", label: "University", type: "school", required: true },
+      { name: "name", label: "Program", required: true, placeholder: "PhD in Bioengineering" },
+      { name: "url", label: "Admissions page", type: "url" },
+      { name: "notes", label: "Notes", type: "textarea", rows: 4, hint: "Anything your agent should know, such as rotations or people you've met there" },
     ],
   },
   recommender: {

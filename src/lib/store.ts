@@ -40,17 +40,18 @@ function parse(schema: z.ZodObject, input: unknown): Values {
   return normalize(result.data, schema);
 }
 
-function check(error: { code?: string; message: string } | null) {
+export function check(error: { code?: string; message: string } | null) {
   if (!error) return;
   if (error.code === "23514" && error.message.includes("_dates_check")) throw new UserError("The end date is before the start date.");
   if (error.code === "23514") throw new UserError("One of those values isn't allowed. Check the dates, links and files.");
   if (error.code === "23503") throw new UserError("That lab no longer exists.");
+  if (error.code === "23505" && error.message.includes("programs_identity")) throw new UserError("That program is already on your list.");
   console.error("Database error", error);
   throw new UserError("Something went wrong while talking to the database. Try again.");
 }
 
 export async function loadFolio(db: SupabaseClient): Promise<Folio> {
-  const [profile, education, publications, activities, updates, labs, tasks, recommenders] = await Promise.all([
+  const [profile, education, publications, activities, updates, programs, labs, tasks, recommenders] = await Promise.all([
     db.from("profiles").select("*").maybeSingle(),
     db.from("education").select("*")
       .order("end_date", { ascending: false, nullsFirst: true })
@@ -67,11 +68,12 @@ export async function loadFolio(db: SupabaseClient): Promise<Folio> {
     db.from("updates").select("*")
       .order("posted_on", { ascending: false })
       .order("created_at", { ascending: false }),
+    db.from("programs").select("*").order("university").order("name"),
     db.from("labs").select("*").order("deadline", { nullsFirst: false }).order("created_at"),
     db.from("lab_tasks").select("*").order("created_at").order("id"),
     db.from("recommenders").select("*").order("created_at"),
   ]);
-  for (const result of [profile, education, publications, activities, updates, labs, tasks, recommenders]) check(result.error);
+  for (const result of [profile, education, publications, activities, updates, programs, labs, tasks, recommenders]) check(result.error);
   if (!profile.data) throw new UserError("This account no longer exists.");
 
   const tasksByLab = Map.groupBy((tasks.data ?? []) as LabTask[], (task) => task.lab_id);
@@ -81,6 +83,7 @@ export async function loadFolio(db: SupabaseClient): Promise<Folio> {
     publications: publications.data ?? [],
     activities: activities.data ?? [],
     updates: updates.data ?? [],
+    programs: programs.data ?? [],
     labs: ((labs.data ?? []) as Omit<Lab, "tasks">[]).map((lab) => ({ ...lab, tasks: tasksByLab.get(lab.id) ?? [] })),
     recommenders: recommenders.data ?? [],
   };
@@ -120,6 +123,11 @@ export async function updateItem(db: SupabaseClient, kind: ItemKind, id: string,
 
 export async function deleteItem(db: SupabaseClient, kind: ItemKind, id: string) {
   const before = await readItem(db, kind, id);
+  if (kind === "program") {
+    const { data: labs, error: labsError } = await db.from("labs").select("lab_name").eq("program_id", id);
+    check(labsError);
+    if (labs?.length) throw new UserError(`These labs are under this program: ${labs.map((lab) => lab.lab_name).join(", ")}. Delete them or change their program first.`);
+  }
   const { error } = await db.from(ITEMS[kind].table).delete().eq("id", id);
   check(error);
   await removeReplacedFiles(db, before, {});

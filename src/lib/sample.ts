@@ -7,7 +7,8 @@ export function sampleFolio(today: Date): Folio {
   const labId = "00000000-0000-4000-8000-000000000000";
   const task = (id: string, title: string, done = false) => ({ id, lab_id: labId, title, done, due_date: null });
   const paper = { doi: null, url: null, code_url: null, pdf_path: null, pinned: false };
-  const lab = { pi_email: null, url: null, application_url: null, notes: "", why_fit: "", tasks: [] };
+  const lab = { pi_email: null, url: null, application_url: null, notes: "", why_fit: "", pi_connection: "", tasks: [] };
+  const [halden, portEllery, westmere] = ["1", "2", "3"].map((digit) => `00000000-0000-4000-8000-00000000000${digit}`);
 
   return {
     profile: {
@@ -21,7 +22,7 @@ export function sampleFolio(today: Date): Folio {
       accent: "evergreen",
       emails: [],
       website_url: "https://example.com", linkedin_url: "https://www.linkedin.com", scholar_url: "https://scholar.google.com", github_username: null, orcid: null,
-      avatar_path: null, resume_path: null,
+      avatar_path: null, resume_path: null, applicant_notes: "", chances_auto_update: true,
     },
     education: [
       { id: "e1", school: "Northfield University", degree: "B.S. Mechanical Engineering", start_date: `${year - 3}-08-25`, end_date: `${year + 1}-05-20`, details: "Senior thesis on strain sensing in soft cardiac devices.", url: null },
@@ -40,12 +41,17 @@ export function sampleFolio(today: Date): Folio {
       { id: "u1", body: "Our sleeve paper was accepted! First conference talk this spring.", url: null, posted_on: inDays(-6) },
       { id: "u2", body: "The new sensor survived one million cycles. Nine million to go.", url: null, posted_on: inDays(-31) },
     ],
+    programs: [
+      { id: halden, name: "PhD in Mechanical Engineering", university: "Halden Institute of Technology", url: null, notes: "" },
+      { id: portEllery, name: "PhD in Biomedical Engineering", university: "Port Ellery University", url: null, notes: "" },
+      { id: westmere, name: "PhD in Electrical Engineering", university: "Westmere College", url: null, notes: "" },
+    ],
     labs: [
-      { ...lab, id: labId, lab_name: "Living Machines Lab", pi_name: "Dr. Rosalind Achterberg", university: "Halden Institute of Technology", program: "PhD in Mechanical Engineering", summary: "Builds implantable soft robots that grow, sense and heal along with the body.", tags: ["Soft robotics", "Implants"], status: "in_conversation", priority: "dream", deadline: inDays(12), why_fit: "Their strain-limiting layers would solve the fatigue problem I keep running into.",
+      { ...lab, id: labId, program_id: halden, lab_name: "Living Machines Lab", pi_name: "Dr. Rosalind Achterberg", university: "Halden Institute of Technology", program: "PhD in Mechanical Engineering", summary: "Builds implantable soft robots that grow, sense and heal along with the body.", tags: ["Soft robotics", "Implants"], status: "in_conversation", priority: "dream", deadline: inDays(12), pi_connection: "Three emails about fatigue testing. She asked for my paper.", why_fit: "Their strain-limiting layers would solve the fatigue problem I keep running into.",
         tasks: [task("t1", "Email the PI", true), task("t2", "Statement of purpose", true), task("t3", "Request transcripts", true), task("t4", "Confirm recommendation letters"), task("t5", "Submit application")] },
-      { ...lab, id: "l2", lab_name: "Computational Heart Group", pi_name: "Dr. Samuel Iyer-Vance", university: "Port Ellery University", program: "PhD in Biomedical Engineering", summary: "Patient-specific simulations that help surgeons choose between repairs before the first incision.", tags: ["Cardiac mechanics", "Simulation"], status: "applying", priority: "target", deadline: inDays(38) },
-      { ...lab, id: "l3", lab_name: "Adaptive Control Lab", pi_name: "Dr. Noor Castellanos", university: "Westmere College", program: "PhD in Electrical Engineering", summary: "Controllers that keep learning safely while attached to people.", tags: ["Control theory"], status: "researching", priority: "target", deadline: inDays(71) },
-      { ...lab, id: "l4", lab_name: "Bioelastic Materials Group", pi_name: "Dr. Henrik Solberg", university: "Halden Institute of Technology", program: "PhD in Materials Science", summary: "Elastomers that match the stiffness of living tissue.", tags: ["Materials"], status: "contacted", priority: "likely", deadline: inDays(76) },
+      { ...lab, id: "00000000-0000-4000-8000-0000000000c2", program_id: portEllery, lab_name: "Computational Heart Group", pi_name: "Dr. Samuel Iyer-Vance", university: "Port Ellery University", program: "PhD in Biomedical Engineering", summary: "Patient-specific simulations that help surgeons choose between repairs before the first incision.", tags: ["Cardiac mechanics", "Simulation"], status: "applying", priority: "target", deadline: inDays(38) },
+      { ...lab, id: "00000000-0000-4000-8000-0000000000c3", program_id: westmere, lab_name: "Adaptive Control Lab", pi_name: "Dr. Noor Castellanos", university: "Westmere College", program: "PhD in Electrical Engineering", summary: "Controllers that keep learning safely while attached to people.", tags: ["Control theory"], status: "researching", priority: "target", deadline: inDays(71) },
+      { ...lab, id: "00000000-0000-4000-8000-0000000000c4", program_id: halden, lab_name: "Bioelastic Materials Group", pi_name: "Dr. Henrik Solberg", university: "Halden Institute of Technology", program: "PhD in Mechanical Engineering", summary: "Elastomers that match the stiffness of living tissue.", tags: ["Materials"], status: "contacted", priority: "likely", deadline: inDays(76) },
     ],
     recommenders: [
       { id: "r1", name: "Dr. Ines Marchetti", role: "Associate Professor, Northfield University", email: null, relationship: "Research advisor for two years", status: "agreed", photo_path: null, photo_url: null },
