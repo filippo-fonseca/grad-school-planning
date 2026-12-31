@@ -6,8 +6,8 @@ export function sampleFolio(today: Date): Folio {
   const year = today.getUTCFullYear();
   const labId = "00000000-0000-4000-8000-000000000000";
   const task = (id: string, title: string, done = false) => ({ id, lab_id: labId, title, done, due_date: null });
-  const paper = { doi: null, url: null, code_url: null, pdf_path: null, pinned: false };
-  const lab = { pi_email: null, url: null, application_url: null, notes: "", why_fit: "", tasks: [] };
+  const paper = { doi: null, url: null, code_url: null, pdf_path: null, logo_path: null, pinned: false };
+  const lab = { pi_email: null, url: null, logo_path: null, application_url: null, notes: "", why_fit: "", tasks: [] };
 
   return {
     profile: {
@@ -24,7 +24,7 @@ export function sampleFolio(today: Date): Folio {
       avatar_path: null, resume_path: null,
     },
     education: [
-      { id: "e1", school: "Northfield University", degree: "B.S. Mechanical Engineering", start_date: `${year - 3}-08-25`, end_date: `${year + 1}-05-20`, details: "Senior thesis on strain sensing in soft cardiac devices.", url: null },
+      { id: "e1", logo_path: null, school: "Northfield University", degree: "B.S. Mechanical Engineering", start_date: `${year - 3}-08-25`, end_date: `${year + 1}-05-20`, details: "Senior thesis on strain sensing in soft cardiac devices.", url: null },
     ],
     publications: [
       { ...paper, id: "p1", pinned: true, title: "Beat-synchronous actuation of a soft cardiac sleeve using strain feedback", authors: "Maya Okafor, Teo Lindqvist, Ines Marchetti", venue: "IEEE ICRA", year, status: "accepted", tags: ["Soft robotics", "Closed-loop control"], abstract: "Soft sleeves can support a failing ventricle, but most run on a fixed clock. We drive one from strain measured on the tissue surface, and show that it stays in step through simulated arrhythmia." },
@@ -32,9 +32,9 @@ export function sampleFolio(today: Date): Folio {
       { ...paper, id: "p3", title: "A fatigue study of silicone actuators over ten million cycles", authors: "Maya Okafor, Ines Marchetti", venue: "Journal of Applied Soft Materials", year, status: "in_progress", tags: ["Materials"], abstract: "" },
     ],
     activities: [
-      { id: "a1", kind: "research", title: "Undergraduate researcher", organization: "Marchetti Lab", url: null, start_date: `${year - 2}-09-01`, end_date: null, tags: ["Fabrication", "Python", "Finite elements"], description: "Design, cast and test pneumatic sleeves on a benchtop heart. I lead the strain-sensing side of the project." },
-      { id: "a2", kind: "extracurricular", title: "Co-president", organization: "Engineers in Medicine", url: null, start_date: `${year - 2}-01-01`, end_date: null, tags: [], description: "Pair forty engineering students with clinicians each semester to shadow, ask questions and build." },
-      { id: "a3", kind: "teaching", title: "Peer tutor, Mechanics of Materials", organization: "Northfield University", url: null, start_date: `${year - 1}-01-01`, end_date: `${year - 1}-05-15`, tags: [], description: "" },
+      { id: "a1", logo_path: null, kind: "research", title: "Undergraduate researcher", organization: "Marchetti Lab", url: null, start_date: `${year - 2}-09-01`, end_date: null, tags: ["Fabrication", "Python", "Finite elements"], description: "Design, cast and test pneumatic sleeves on a benchtop heart. I lead the strain-sensing side of the project." },
+      { id: "a2", logo_path: null, kind: "extracurricular", title: "Co-president", organization: "Engineers in Medicine", url: null, start_date: `${year - 2}-01-01`, end_date: null, tags: [], description: "Pair forty engineering students with clinicians each semester to shadow, ask questions and build." },
+      { id: "a3", logo_path: null, kind: "teaching", title: "Peer tutor, Mechanics of Materials", organization: "Northfield University", url: null, start_date: `${year - 1}-01-01`, end_date: `${year - 1}-05-15`, tags: [], description: "" },
     ],
     updates: [
       { id: "u1", body: "Our sleeve paper was accepted! First conference talk this spring.", url: null, posted_on: inDays(-6) },

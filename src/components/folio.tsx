@@ -90,7 +90,7 @@ function Header({ profile, school, seed, picker, editPhoto }: { profile: Profile
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
             {school && (
               <li className="flex items-center gap-1.5">
-                <SiteIcon domain={domainOf(school.url)} school={school.school} fallback={schoolMark} className="size-5" />
+                <SiteIcon path={school.logo_path} domain={domainOf(school.url)} school={school.school} fallback={schoolMark} className="size-5" />
                 <span>{[school.school, school.degree].filter(Boolean).join(", ")}</span>
               </li>
             )}

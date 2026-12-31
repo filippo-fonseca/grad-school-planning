@@ -1,7 +1,7 @@
 "use client";
 
 import { FileText, Plus, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Dropdown, type Choice } from "@/components/dropdown";
 import { SiteIcon, schoolMark } from "@/components/site-icon";
 import { createClient } from "@/lib/supabase/client";
@@ -95,8 +95,10 @@ const MAX_BYTES = 20 * 1024 * 1024;
 export const fileName = (path: string) => path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/, "");
 
 /** Uploads straight to private storage, then hands back the path to save. */
-export function FileInput({ id, kind, value, onChange, onBusy, preview = true }: {
-  id: string; kind: "pdf" | "image"; value: string | null; onChange: (path: string | null) => void; onBusy: (busy: boolean) => void; preview?: boolean;
+export function FileInput({ id, kind, value, onChange, onBusy, preview, revert = "Remove" }: {
+  id: string; kind: "pdf" | "image"; value: string | null; onChange: (path: string | null) => void; onBusy: (busy: boolean) => void; 
+  /** Shown beside the button, in place of the round photo. */
+  preview?: ReactNode; revert?: string;
 }) {
   const [status, setStatus] = useState<{ uploading?: boolean; error?: string }>({});
   const accept = kind === "pdf" ? "application/pdf" : "image/png,image/jpeg,image/webp";
@@ -128,13 +130,14 @@ export function FileInput({ id, kind, value, onChange, onBusy, preview = true }:
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        {value && kind === "image" && preview && (
+        {preview}
+        {value && kind === "image" && preview === undefined && (
           // eslint-disable-next-line @next/next/no-img-element -- private file behind a redirect
           <img src={`/api/files/${value}`} alt="" className="size-12 rounded-full object-cover" />
         )}
         {value && kind === "pdf" && <span className="flex min-w-0 items-center gap-1.5 text-sm"><FileText className="size-4 shrink-0" /><span className="truncate">{fileName(value)}</span></span>}
         <label htmlFor={id} className="btn cursor-pointer focus-within:outline-2 focus-within:outline-accent">
-          {status.uploading ? "Uploading" : value ? "Replace" : kind === "pdf" ? "Choose a PDF" : preview ? "Choose a photo" : "Choose an image"}
+          {status.uploading ? "Uploading" : value ? "Replace" : kind === "pdf" ? "Choose a PDF" : preview === undefined ? "Choose a photo" : "Choose an image"}
           <input
             id={id} type="file" accept={accept} className="sr-only" disabled={status.uploading}
             onChange={(event) => {
@@ -144,7 +147,7 @@ export function FileInput({ id, kind, value, onChange, onBusy, preview = true }:
             }}
           />
         </label>
-        {value && <button type="button" className="text-sm text-muted underline underline-offset-4" onClick={() => onChange(null)}>Remove</button>}
+        {value && <button type="button" className="text-sm text-muted underline underline-offset-4" onClick={() => onChange(null)}>{revert}</button>}
       </div>
       {status.error && <p role="alert" className="mt-1.5 text-sm text-danger">{status.error}</p>}
     </div>

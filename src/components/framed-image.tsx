@@ -92,7 +92,7 @@ export function ImageDialog({ kind, profile, close }: { kind: keyof typeof KINDS
         </>
       )}
       <div className="mt-5">
-        <FileInput id={`${kind}-file`} kind="image" preview={false} value={path} onBusy={setUploading} onChange={(next) => { setPath(next); setFrame(CENTERED); }} />
+        <FileInput id={`${kind}-file`} kind="image" preview={null} value={path} onBusy={setUploading} onChange={(next) => { setPath(next); setFrame(CENTERED); }} />
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
       <div className="mt-5 flex justify-end gap-2">

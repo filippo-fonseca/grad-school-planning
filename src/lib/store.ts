@@ -13,7 +13,7 @@ import {
 /** An error whose message is safe and useful to show to the person. */
 export class UserError extends Error {}
 
-const FILE_COLUMNS = ["avatar_path", "banner_path", "resume_path", "pdf_path", "photo_path"] as const;
+const FILE_COLUMNS = ["avatar_path", "banner_path", "resume_path", "pdf_path", "photo_path", "logo_path"] as const;
 
 type Values = Record<string, unknown>;
 

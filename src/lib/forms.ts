@@ -7,7 +7,7 @@ import {
 export type Field = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "tags" | "select" | "date" | "url" | "email" | "number" | "checkbox" | "school" | "pdf" | "image";
+  type?: "text" | "textarea" | "tags" | "select" | "date" | "url" | "email" | "number" | "checkbox" | "school" | "pdf" | "image" | "logo";
   options?: readonly string[];
   placeholder?: string;
   hint?: string;
@@ -52,6 +52,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "end_date", label: "Graduated, or expected", type: "date", half: true },
       { name: "details", label: "Honors, GPA, coursework", type: "textarea", rows: 3 },
       { name: "url", label: "School website", type: "url", hint: "Filled in when you pick a school. Change it if the link or logo is wrong." },
+      { name: "logo_path", label: "Image", type: "logo" },
     ],
   },
   publication: {
@@ -67,6 +68,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "url", label: "Link to the paper", type: "url", half: true },
       { name: "code_url", label: "Link to code or data", type: "url", half: true },
       { name: "pdf_path", label: "PDF", type: "pdf" },
+      { name: "logo_path", label: "Image", type: "logo" },
       { name: "tags", label: "Topics", type: "tags" },
       { name: "abstract", label: "Abstract", type: "textarea", rows: 5 },
       { name: "pinned", label: "Pin to the top", type: "checkbox" },
@@ -83,6 +85,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "end_date", label: "Ended", type: "date", half: true, hint: "Leave empty if ongoing" },
       { name: "description", label: "What you did", type: "textarea", rows: 4 },
       { name: "url", label: "Link", type: "url" },
+      { name: "logo_path", label: "Image", type: "logo" },
       { name: "tags", label: "Skills and topics", type: "tags" },
     ],
   },
@@ -111,6 +114,7 @@ export const FORMS: Record<FormKind, { noun: string; fields: Field[]; defaults: 
       { name: "application_url", label: "Application link", type: "url", half: true },
       { name: "status", label: "Status", type: "select", options: LAB_STATUS, half: true },
       { name: "priority", label: "Priority", type: "select", options: LAB_PRIORITY, half: true },
+      { name: "logo_path", label: "Image", type: "logo" },
       { name: "tags", label: "Topics", type: "tags" },
       { name: "notes", label: "Notes", type: "textarea", rows: 4 },
     ],

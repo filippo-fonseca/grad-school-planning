@@ -14,6 +14,7 @@ const date = z.union([z.literal(""), z.iso.date("Enter a date as YYYY-MM-DD")]).
 const email = z.union([z.literal(""), z.email("Enter a valid email address")]).nullable();
 const tags = (max: number) => z.array(z.string().trim().min(1).max(60)).max(max);
 const filePath = z.string().max(500).nullable();
+const logoPath = filePath.describe("Custom image shown in place of the automatic logo, as a path returned by create_upload_url. Null goes back to the automatic one");
 
 export const ACCENTS = ["evergreen", "cobalt", "plum", "rust", "ocean", "graphite"] as const;
 export const PUBLICATION_STATUS = ["in_progress", "under_review", "accepted", "preprint", "published"] as const;
@@ -66,6 +67,7 @@ export const educationInput = z.object({
   end_date: date.describe("Graduation date, or the expected one"),
   details: text(3000).describe("Honors, GPA, thesis or relevant coursework"),
   url: url.describe("School website. Only needed when the logo isn't found from the name"),
+  logo_path: logoPath,
 });
 
 export const publicationInput = z.object({
@@ -82,6 +84,7 @@ export const publicationInput = z.object({
   url: url.describe("Link to the paper"),
   code_url: url.describe("Link to code or data"),
   pdf_path: filePath.describe("PDF, as a path returned by create_upload_url"),
+  logo_path: logoPath,
   pinned: z.boolean().describe("Pinned papers come first"),
 });
 
@@ -94,6 +97,7 @@ export const activityInput = z.object({
   tags: tags(20),
   start_date: date,
   end_date: date.describe("Leave empty if ongoing"),
+  logo_path: logoPath,
 });
 
 export const updateInput = z.object({
@@ -117,6 +121,7 @@ export const labInput = z.object({
   priority: z.enum(LAB_PRIORITY),
   deadline: date.describe("Application deadline. Check it on the program's own site"),
   application_url: url,
+  logo_path: logoPath,
 });
 
 export const labTaskInput = z.object({
